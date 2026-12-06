@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { CustomerLogoutButton } from '@/components/customer-logout-button';
+import { SiteHeader } from '@/components/site-header';
 import { formatEgp, formatOrderTime } from '@/lib/format';
 import { STATUS_LABELS, STATUS_STYLES } from '@/lib/order-status';
 import { customerToken, customerUser, fetchMyOrders } from '@/lib/customer-session';
@@ -24,6 +25,8 @@ export default async function MyOrdersPage() {
 
   return (
     <>
+      <SiteHeader />
+
       <header className="bg-brand-deep text-white">
         <div className="mx-auto max-w-3xl px-4 pb-6 pt-5 sm:px-6">
           <div className="flex items-start justify-between gap-3">

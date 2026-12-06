@@ -26,8 +26,8 @@ function app() {
   return createApp({ pool });
 }
 
-function register(phone: string, password = 'customer-password') {
-  return request(app()).post('/api/customer/register').send({ phone, password });
+function register(phone: string, password = 'customer-password', name = 'محمد جمال') {
+  return request(app()).post('/api/customer/register').send({ name, phone, password });
 }
 
 function order(phone: string, items = [{ variantId: menu.kababQuarter, quantity: 1 }]) {
@@ -42,6 +42,7 @@ function order(phone: string, items = [{ variantId: menu.kababQuarter, quantity:
 describe('POST /api/customer/register', () => {
   it('creates a customer account and stores only the hash of the password', async () => {
     const response = await register('010 1012 1080').expect(201);
+    expect(response.body.user.name).toBe('محمد جمال');
 
     expect(response.body.token).toBeTruthy();
     expect(response.body.user).toMatchObject({ phone: '01010121080', role: 'customer' });
@@ -63,6 +64,14 @@ describe('POST /api/customer/register', () => {
 
   it('refuses a password shorter than eight characters', async () => {
     await register('01010121080', 'short').expect(400);
+  });
+
+  it('refuses a registration with no name', async () => {
+    const response = await request(app())
+      .post('/api/customer/register')
+      .send({ phone: '01010121080', password: 'customer-password' })
+      .expect(400);
+    expect(response.body.error).toBe('invalid_registration');
   });
 
   it('rate limits signups from one address', async () => {

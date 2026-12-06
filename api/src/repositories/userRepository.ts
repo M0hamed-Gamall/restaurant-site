@@ -2,6 +2,7 @@ import type { Pool } from 'pg';
 
 export type User = {
   id: number;
+  name: string | null;
   email: string | null;
   phone: string | null;
   role: string;
@@ -12,6 +13,7 @@ export type UserWithPassword = User & { passwordHash: string };
 
 type UserRow = {
   id: number;
+  name: string | null;
   email: string | null;
   phone_digits: string | null;
   role: string;
@@ -19,11 +21,12 @@ type UserRow = {
   password_hash: string;
 };
 
-const USER_COLUMNS = 'id, email, phone_digits, role, is_active, password_hash';
+const USER_COLUMNS = 'id, name, email, phone_digits, role, is_active, password_hash';
 
 function toUser(row: UserRow): User {
   return {
     id: row.id,
+    name: row.name,
     email: row.email,
     phone: row.phone_digits,
     role: row.role,
@@ -92,13 +95,13 @@ export async function createUser(
 
 export async function createCustomer(
   pool: Pool,
-  input: { phoneDigits: string; passwordHash: string },
+  input: { name: string; phoneDigits: string; passwordHash: string },
 ): Promise<User> {
   const { rows } = await pool.query<UserRow>(
-    `INSERT INTO users (phone_digits, password_hash, role)
-     VALUES ($1, $2, 'customer')
+    `INSERT INTO users (name, phone_digits, password_hash, role)
+     VALUES ($1, $2, $3, 'customer')
      RETURNING ${USER_COLUMNS}`,
-    [input.phoneDigits, input.passwordHash],
+    [input.name.trim(), input.phoneDigits, input.passwordHash],
   );
 
   return toUser(rows[0]);

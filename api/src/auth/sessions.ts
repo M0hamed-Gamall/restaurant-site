@@ -5,6 +5,8 @@ const SESSION_DAYS = 7;
 
 export type SessionUser = {
   id: number;
+  /** What the nav shows for a customer; null for staff, who are known by email. */
+  name: string | null;
   /** Staff sign in with an email; customers sign in with a phone number. */
   email: string | null;
   phone: string | null;
@@ -36,7 +38,7 @@ export async function createSession(
 /** The user behind a token, or null when the token is unknown, expired, or the account is disabled. */
 export async function findSessionUser(pool: Pool, token: string): Promise<SessionUser | null> {
   const { rows } = await pool.query<SessionUser>(
-    `SELECT u.id, u.email, u.phone_digits AS phone, u.role
+    `SELECT u.id, u.name, u.email, u.phone_digits AS phone, u.role
        FROM sessions s
        JOIN users u ON u.id = s.user_id
       WHERE s.id = $1 AND s.expires_at > now() AND u.is_active = TRUE`,

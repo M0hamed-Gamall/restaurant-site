@@ -12,6 +12,7 @@ describe('runMigrations', () => {
       '003_users.sql',
       '004_order_abuse.sql',
       '005_customer_accounts.sql',
+      '006_customer_name.sql',
     ]);
     await expect(runMigrations(pool)).resolves.toEqual([]);
 
@@ -22,6 +23,7 @@ describe('runMigrations', () => {
       '003_users.sql',
       '004_order_abuse.sql',
       '005_customer_accounts.sql',
+      '006_customer_name.sql',
     ]);
 
     await pool.end();

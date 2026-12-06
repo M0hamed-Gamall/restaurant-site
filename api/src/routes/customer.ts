@@ -12,6 +12,7 @@ import { createCustomer, findUserByPhone } from '../repositories/userRepository.
 const phoneField = z.string().trim().min(8).max(20);
 
 const registerSchema = z.object({
+  name: z.string().trim().min(2).max(80),
   phone: phoneField,
   password: z.string().min(8).max(200),
 });
@@ -76,6 +77,7 @@ export function customerRouter(pool: Pool): Router {
     }
 
     const user = await createCustomer(pool, {
+      name: parsed.data.name,
       phoneDigits: digits,
       passwordHash: await hashPassword(parsed.data.password),
     });
@@ -84,7 +86,7 @@ export function customerRouter(pool: Pool): Router {
     res.status(201).json({
       token: session.token,
       expiresAt: session.expiresAt.toISOString(),
-      user: { id: user.id, phone: user.phone, role: user.role },
+      user: { id: user.id, name: user.name, phone: user.phone, role: user.role },
     });
   });
 
@@ -116,7 +118,7 @@ export function customerRouter(pool: Pool): Router {
     res.status(200).json({
       token: session.token,
       expiresAt: session.expiresAt.toISOString(),
-      user: { id: user.id, phone: user.phone, role: user.role },
+      user: { id: user.id, name: user.name, phone: user.phone, role: user.role },
     });
   });
 
@@ -132,7 +134,7 @@ export function customerRouter(pool: Pool): Router {
       res.status(403).json({ error: 'forbidden' });
       return;
     }
-    res.json({ user: { id: user.id, phone: user.phone, role: user.role } });
+    res.json({ user: { id: user.id, name: user.name, phone: user.phone, role: user.role } });
   });
 
   router.get('/orders', requireAuth(pool), requirePermission('orders:read-own'), async (req, res) => {

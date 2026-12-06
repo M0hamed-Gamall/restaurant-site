@@ -7,6 +7,7 @@ const MIN_PASSWORD = 8;
 
 export function CustomerRegisterForm() {
   const router = useRouter();
+  const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -32,7 +33,7 @@ export function CustomerRegisterForm() {
       const response = await fetch('/api/customer/register', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ phone, password }),
+        body: JSON.stringify({ name, phone, password }),
       });
 
       if (!response.ok) {
@@ -59,6 +60,14 @@ export function CustomerRegisterForm() {
 
   return (
     <form onSubmit={handleSubmit} className="mt-6 space-y-3">
+      <input
+        required
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        placeholder="اسمك"
+        autoComplete="name"
+        className="w-full rounded-xl bg-white px-4 py-3 text-start text-sm ring-1 ring-stone-300 outline-none focus:ring-2 focus:ring-brand"
+      />
       <input
         required
         value={phone}
