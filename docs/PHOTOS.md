@@ -89,8 +89,8 @@ section, where all five trays show the section's tray photo on purpose.
 | `d108.jpg` | كرسبي | chicken shawarma wrap on a plate | https://www.flickr.com/photos/41284017@N08/54093219273 | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
 | `d109.jpg` | بانيكة | stack of fresh crepes on a plate | https://www.pexels.com/photo/stack-of-fresh-crepes-on-a-plate-35487016/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d110.jpg` | سجق | shawarma de frango | https://www.flickr.com/photos/195390427@N03/52140128548 | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
-| `d111.jpg` | ميكس جبن | crepe with melted cheese | https://www.pexels.com/photo/11094167/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `d112.jpg` | بطاطس | wrap on a plate | https://www.pexels.com/photo/9624298/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
+| `d111.jpg` | ميكس جبن | folded savoury crepes with a creamy filling | https://www.pexels.com/photo/13427907/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
+| `d112.jpg` | بطاطس | filled wrap with fries | https://www.pexels.com/photo/10027451/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `cola.jpg` | شي كولا كانز |  |  | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d114.jpg` | مياه كبيرة | single bottle of water | https://www.pexels.com/photo/1540235/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d115.jpg` | مياه صغيرة | row of small water bottles | https://www.pexels.com/photo/5719814/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
