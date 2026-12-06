@@ -37,3 +37,18 @@ export type Order = {
   createdAt: string;
   items: OrderLine[];
 };
+
+/** What the staff screen reads: an order plus the customer details it must show. */
+export type StaffOrder = Order & {
+  customerName: string;
+  phone: string;
+  address: string;
+  notes: string | null;
+  flagReason: string | null;
+};
+
+export type SessionUser = {
+  id: number;
+  email: string;
+  role: string;
+};
