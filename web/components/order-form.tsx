@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
+import { DishPhoto } from '@/components/dish-photo';
 import { clearSavedDetails, prefillFields, readSavedDetails, saveDetails } from '@/lib/customer-details';
+import { dishPhotoFor } from '@/lib/dish-photos';
 import { formatEgp } from '@/lib/format';
 import type { MenuCategory, MenuItem, Order } from '@/lib/types';
 
@@ -232,16 +234,22 @@ export function OrderForm({
                 key={item.id}
                 className="flex flex-col overflow-hidden rounded-2xl border border-line bg-surface"
               >
-                <div className="tile relative grid aspect-[5/2] place-items-center px-4 text-center">
+                <div className="relative">
+                  <DishPhoto
+                    photo={dishPhotoFor(item.id, item.name, category.slug)}
+                    name={item.name}
+                    className="aspect-[16/9] w-full"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                  />
                   {item.isNew ? (
-                    <span className="absolute right-3 top-3 rounded-md bg-brand px-2 py-1 text-[10px] font-extrabold text-white">
+                    <span className="absolute right-3 top-3 rounded-sm bg-brand px-2 py-1 text-[10px] font-extrabold text-white">
                       جديد
                     </span>
                   ) : null}
-                  <h3 className="display text-xl leading-tight text-brand-deep-text">{item.name}</h3>
                 </div>
 
                 <div className="flex flex-1 flex-col p-3.5">
+                  <h3 className="display text-lg leading-tight text-fg">{item.name}</h3>
                   {item.description ? (
                     <p className="line-clamp-2 text-xs leading-relaxed text-muted">{item.description}</p>
                   ) : null}

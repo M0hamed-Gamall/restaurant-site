@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
+import { NewOrderAlert } from '@/components/new-order-alert';
 import { formatClockTime, formatEgp, formatOrderTime } from '@/lib/format';
 import { STATUS_LABELS, STATUS_STYLES } from '@/lib/order-status';
 import type { StaffOrder } from '@/lib/types';
@@ -74,16 +75,22 @@ export function OrdersBoard({ orders }: { orders: StaffOrder[] }) {
     }
   }
 
+  const latestOrderId = orders.reduce((max, order) => Math.max(max, order.id), 0);
+
   if (orders.length === 0) {
     return (
-      <p className="mt-8 rounded-2xl bg-surface p-5 text-sm text-muted ring-1 ring-line">
-        مفيش طلبات لسه. الصفحة بتحدّث نفسها كل ٥ ثواني.
-      </p>
+      <div className="mt-5">
+        <NewOrderAlert latestOrderId={latestOrderId} />
+        <p className="rounded-sm bg-surface p-5 text-sm text-muted ring-1 ring-line">
+          مفيش طلبات لسه. الصفحة بتحدّث نفسها كل ٥ ثواني.
+        </p>
+      </div>
     );
   }
 
   return (
     <div className="mt-5 space-y-4">
+      <NewOrderAlert latestOrderId={latestOrderId} />
       {error ? (
         <p className="rounded-xl bg-danger-bg p-3 text-sm font-semibold text-danger-fg ring-1 ring-danger-line">{error}</p>
       ) : null}
