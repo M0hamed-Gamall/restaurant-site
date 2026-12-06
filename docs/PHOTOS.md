@@ -27,7 +27,7 @@ No code change is needed.
 | File | What it shows | Source page | Licence | Taken |
 | --- | --- | --- | --- | --- |
 | `hero.jpg` | Mixed grill platter with fries | https://www.pexels.com/photo/delicious-mixed-grill-platter-with-fries-33233599/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `trays.jpg` | Roast chicken and sauce on a tray | https://www.pexels.com/photo/roast-chicken-and-sauce-on-a-tray-8017999/ | Pexels License | 2026-12-06 |
+| `trays.jpg` | Assorted grilled meats on serving trays | https://www.pexels.com/photo/assorted-grilled-meats-on-serving-trays-37924304/ | Pexels License | 2026-12-06 |
 | `appetizers.jpg` | Hummus platter with crispy chickpeas | https://www.pexels.com/photo/delicious-hummus-platter-with-crispy-chickpeas-30312766/ | Pexels License | 2026-12-06 |
 | `grills.jpg` | Grilled kebab skewers on the grill | https://www.pexels.com/photo/juicy-grilled-kebabs-sizzling-on-bbq-37080253/ | Pexels License | 2026-12-06 |
 | `rice-meals.jpg` | Chicken with rice on a plate | https://www.pexels.com/photo/chicken-with-rice-served-on-plate-21821575/ | Pexels License | 2026-12-06 |
@@ -132,11 +132,15 @@ listed below, and each row is one dish.
 | `d93.jpg` | استريس ٨ قطع | a glass of drink near a plate with fried food | https://www.pexels.com/photo/a-glass-of-drink-near-a-plate-with-fried-food-8859022/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d94.jpg` | استريس ٦ قطع | crispy breaded chicken with vegetables and dip | https://www.pexels.com/photo/crispy-breaded-chicken-with-vegetables-and-dip-30979450/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d95.jpg` | استريس ٣ قطع | chicken nuggets with sauce | https://www.pexels.com/photo/chicken-nuggets-with-sauce-8463429/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `d22.jpg` | صينية العريس | delicious barbecue platter with sides on wooden table | https://www.pexels.com/photo/delicious-barbecue-platter-with-sides-on-wooden-table-36869215/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `d23.jpg` | صينية مكاني ٨ أفراد | assorted grilled meats on serving trays | https://www.pexels.com/photo/assorted-grilled-meats-on-serving-trays-37924304/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `d24.jpg` | صينية ٦ أفراد | delicious grilled meat and vegetable platter | https://www.pexels.com/photo/delicious-grilled-meat-and-vegetable-platter-33691829/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `d25.jpg` | صينية ٣ أفراد | cooked food on rectangular tray | https://www.pexels.com/photo/cooked-food-on-rectangular-tray-2089714/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `d26.jpg` | صينية ٢ أفراد | barbecue meat on the round plate with onion rings | https://www.pexels.com/photo/barbecue-meat-on-the-round-plate-with-onion-rings-5987010/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
+| `trays.jpg` | صينية العريس | Assorted grilled meats on serving trays | https://www.pexels.com/photo/assorted-grilled-meats-on-serving-trays-37924304/ | Pexels License | 2026-12-06 |
+| `trays.jpg` | صينية مكاني ٨ أفراد | Assorted grilled meats on serving trays | https://www.pexels.com/photo/assorted-grilled-meats-on-serving-trays-37924304/ | Pexels License | 2026-12-06 |
+| `trays.jpg` | صينية ٦ أفراد | Assorted grilled meats on serving trays | https://www.pexels.com/photo/assorted-grilled-meats-on-serving-trays-37924304/ | Pexels License | 2026-12-06 |
+| `trays.jpg` | صينية ٣ أفراد | Assorted grilled meats on serving trays | https://www.pexels.com/photo/assorted-grilled-meats-on-serving-trays-37924304/ | Pexels License | 2026-12-06 |
+| `trays.jpg` | صينية ٢ أفراد | Assorted grilled meats on serving trays | https://www.pexels.com/photo/assorted-grilled-meats-on-serving-trays-37924304/ | Pexels License | 2026-12-06 |
+
+The صواني section is the one place a picture repeats on purpose: all five trays show
+the section's own tray photo, because a party tray is the same tray whatever size it
+is, and a plated single portion is the wrong picture for it.
 
 Four crepes have no honest picture of their own yet: `بطاطس`, `ميكس جبن`,
 `سوبر كرانشي` and `السخنة القبلية` (ids 112, 111, 107, 98) fall back to

@@ -46,9 +46,9 @@ export const HERO_PHOTO: FoodPhoto = {
 export const CATEGORY_PHOTOS: Record<string, FoodPhoto> = {
   trays: {
     src: '/food/trays.jpg',
-    alt: 'فرخة مشوية على صينية مع الصوص',
-    subject: 'Roast chicken and sauce on a tray',
-    source: pexels(8017999, 'roast-chicken-and-sauce-on-a-tray'),
+    alt: 'صينية مشويات مشكلة',
+    subject: 'Assorted grilled meats on serving trays',
+    source: pexels(37924304, 'assorted-grilled-meats-on-serving-trays'),
     license: PEXELS_LICENSE,
     licenseUrl: 'https://www.pexels.com/license/',
     retrieved: '2026-12-06',
