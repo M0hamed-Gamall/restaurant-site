@@ -1,4 +1,5 @@
-import { HERO_PHOTO, CATEGORY_PHOTOS, ITEM_PHOTOS, type FoodPhoto } from './food-photos';
+import { HERO_PHOTO, CATEGORY_PHOTOS, ITEM_PHOTOS as ITEM_OVERRIDES, type FoodPhoto } from './food-photos';
+import { ITEM_PHOTOS } from './dish-photo-table';
 
 /**
  * A photo for every dish on the menu.
@@ -239,7 +240,7 @@ export function photoForItem(name: string, categorySlug: string): FoodPhoto | nu
   return floor;
 }
 
-/** A dish can still be given a picture of its own, by id, which beats every rule. */
+/** A dish's own picture, by id, which beats every rule. */
 export function dishPhotoFor(itemId: number, name: string, categorySlug: string): FoodPhoto | null {
-  return ITEM_PHOTOS[itemId] ?? photoForItem(name, categorySlug);
+  return ITEM_OVERRIDES[itemId] ?? ITEM_PHOTOS[itemId] ?? photoForItem(name, categorySlug);
 }
