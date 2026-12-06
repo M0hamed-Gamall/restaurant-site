@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { MenuSection } from '@/components/menu-section';
 import { fetchMenu } from '@/lib/api';
+import { OPENING_HOURS } from '@/lib/restaurant';
 import type { MenuItem } from '@/lib/types';
 
 // The page asks the API on every request, so the menu is never stale.
@@ -71,6 +72,7 @@ export default async function HomePage() {
 
       <footer className="mt-16 border-t border-stone-200 pt-6 text-sm text-stone-500">
         <p>مكاني · مدينة الكردي، طريق المنزلة — أمام قاعة الدبسي</p>
+        <p className="mt-1">{OPENING_HOURS}</p>
         <p className="mt-1">
           <a href="tel:+201010121080" className="font-semibold text-stone-700">
             010 101 210 80

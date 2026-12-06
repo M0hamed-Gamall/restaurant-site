@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { OrderForm } from '@/components/order-form';
 import { fetchMenu } from '@/lib/api';
+import { OPENING_HOURS } from '@/lib/restaurant';
 import type { MenuItem } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -23,6 +24,7 @@ export default async function OrderPage() {
         <p className="mt-2 text-sm text-stone-600">
           اكتب بياناتك واختار الأطباق. الدفع كاش عند التسليم.
         </p>
+        <p className="mt-1 text-sm text-stone-600">بنستقبل الطلبات {OPENING_HOURS}.</p>
       </header>
 
       {items.length === 0 ? (
