@@ -4,7 +4,7 @@ import { OPENING_HOURS, RESTAURANT } from '@/lib/restaurant';
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 bg-panel text-on-panel/70">
+    <footer className="mt-16 bg-panel pb-24 text-on-panel/70">
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
