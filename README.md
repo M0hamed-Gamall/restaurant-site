@@ -138,43 +138,76 @@ in production.
 
 Two workflows, one per service. Each is filtered by path, so a change in `web/` never rebuilds the API.
 
-**On a pull request** (`pull_request`): install, typecheck, build, run the tests. The API job also starts a
-throwaway Postgres service container and runs the real migrations and seed against it, so a broken migration
-fails the PR instead of production. Nothing is deployed from a PR.
+**On a pull request:** install, typecheck, build, run the tests. The API job also starts a throwaway
+Postgres service container and runs the real migrations and seed against it, so a broken migration fails
+the PR instead of production. Then a Docker build check: the image is built but not pushed, so a broken
+Dockerfile fails the PR too. Nothing deploys from a pull request.
 
-**On a merge to `main`** (`push`): the same checks run again, then a second job builds a Docker image and
-pushes it to GitHub Container Registry as `ghcr.io/<owner>/<repo>/api` (and `/web`), tagged both `latest` and
-with the commit SHA. The SHA tag is what makes a deploy traceable back to an exact commit.
+**On a merge to `main`:** the same checks run again, then the deploy job asks Render to redeploy that one
+service by calling its deploy hook. Render's own auto-deploy is turned off, so Render only deploys when
+GitHub Actions says the tests passed.
 
-**Deploy** is a third job in each workflow. It is present and ready but switched off: it only runs when the
-repository variable `DEPLOY_ENABLED` is `true`, which does not exist yet. It SSHes to the server, pulls the
-new image and restarts that one service with `docker compose`.
+Why it is split this way: the test job runs on every PR so a mistake never reaches `main`; the Docker check
+proves the image Render will build actually builds; the deploy job runs last because it is the only step that
+touches the running site.
 
-Why it is split this way: the test job runs on every PR so a mistake never reaches `main`; the image job only
-runs on `main` because there is no point publishing an image for code that was never merged; the deploy job
-waits on the image because it has nothing to deploy until the image exists.
+The deploy step is safe to have switched on before the secrets exist: if the hook secret is missing it logs a
+notice and skips instead of failing.
 
-### Turning deploys on later
+## Deploying: Render + Neon, all free
 
-On the server, keep a `docker-compose.yml` (or `compose.yaml`) in a folder such as `/opt/restaurant` that runs
-`db`, `api` and `web` from the GHCR images, with the real `DATABASE_URL` in its `.env`.
+Two free Render web services (Docker, built from this repo) and one free Neon Postgres.
 
-In the repository settings add:
+### One-time setup
 
-- Secret `DEPLOY_HOST`: server hostname or IP
-- Secret `DEPLOY_USER`: the SSH user
-- Secret `DEPLOY_SSH_KEY`: a private key whose public half is in that user's `~/.ssh/authorized_keys`
-- Variable `DEPLOY_PATH`: the folder on the server, for example `/opt/restaurant`
-- Variable `DEPLOY_ENABLED`: `true` when you want the deploy job to run
+**Neon (database)**
 
-The first time the server pulls from GHCR it needs its own login (`docker login ghcr.io` with a token that
-has `read:packages`).
+1. Go to neon.tech and sign up with GitHub.
+2. Create a project: name `makani`, region AWS `eu-central-1` (Frankfurt, closest to Egypt), Postgres 17.
+3. Open the project's Dashboard, copy the **pooled** connection string (the one with `-pooler` in the host).
+4. Add `?sslmode=require` to the end of it. That string is the API's `DATABASE_URL`.
+
+**Render (the two services)**
+
+1. Go to render.com and sign up with GitHub.
+2. `New +` -> `Blueprint`, pick the `restaurant-site` repository. Render reads `render.yaml` and offers both
+   services.
+3. When it asks for values: paste the Neon string into `DATABASE_URL`. Leave `CORS_ORIGINS` and `API_URL` for
+   a moment; you need the service URLs first.
+4. `Apply`. Wait for both services to go live. Note the two URLs Render gives them, usually
+   `https://makani-api.onrender.com` and `https://makani-web.onrender.com`.
+5. On `makani-api` -> Environment: set `CORS_ORIGINS` to the web URL. On `makani-web` -> Environment: set
+   `API_URL` to the API URL. Saving redeploys the service.
+6. Seed the menu once: either open the `makani-api` service's Shell and run `node dist/seed.js`, or run it
+   from a laptop with `DATABASE_URL="<neon string>" npm run db:seed` inside `api/`.
+
+**Wire the deploys to Actions**
+
+1. On each Render service: `Settings` -> `Deploy Hook` -> copy the URL.
+2. In GitHub: repository -> `Settings` -> `Secrets and variables` -> `Actions` -> `New repository secret`.
+   Add `RENDER_API_DEPLOY_HOOK` and `RENDER_WEB_DEPLOY_HOOK` with those URLs.
+
+From then on: merge to `main` -> tests pass -> Render redeploys. Nothing else to click.
+
+Free-plan facts worth knowing: a free service sleeps after about 15 minutes idle, so the first visit
+afterwards takes 30-60 seconds to wake. If the page loads before the API wakes, it shows "المنيو مش متاح
+دلوقتي" and a refresh fixes it. Free Neon databases also suspend when idle and wake on the next connection.
+
+### Environment variables on Render
+
+| Service | Key | Value |
+| --- | --- | --- |
+| `makani-api` | `DATABASE_URL` | Neon pooled connection string with `?sslmode=require` |
+| `makani-api` | `CORS_ORIGINS` | The web service URL |
+| `makani-web` | `API_URL` | The API service URL, read by the server on every request |
+
+`API_URL` is read at runtime, not baked into the build, so changing it only needs a restart, not a rebuild.
 
 ## Working on the repo
 
 - `main` is always deployable. Every change goes through a pull request, even your own.
 - Branch names: `feat/order-form`, `fix/menu-price`, `chore/update-deps`.
-- The PR should be small enough to read in one sitting, and the checks have to be green before merging.
+- A PR should be small enough to read in one sitting, and the checks have to be green before merging.
 - Commits: a short imperative subject line ("Add delivery address validation"), then a body only if the
   reason is not obvious from the diff.
 

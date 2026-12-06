@@ -1,0 +1,38 @@
+# Render blueprint: two free web services, both built from their own Dockerfile.
+# Apply it with Render -> New -> Blueprint and pick this repository.
+# Values marked `sync: false` are asked for in the dashboard and never committed.
+services:
+  - type: web
+    name: makani-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    rootDir: api
+    dockerfilePath: ./Dockerfile
+    # Migrations run on every deploy; they are idempotent, so this is safe.
+    dockerCommand: sh -c "node dist/migrate.js && node dist/server.js"
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: makani-web
+    runtime: docker
+    plan: free
+    region: frankfurt
+    rootDir: web
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # The public URL of the API service, for example https://makani-api.onrender.com
+      - key: API_URL
+        sync: false

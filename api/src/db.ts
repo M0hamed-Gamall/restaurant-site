@@ -8,7 +8,13 @@ export function getPool(): Pool {
   if (!config.databaseUrl) {
     throw new Error('DATABASE_URL is not set. Copy .env.example to .env and fill it in.');
   }
-  pool ??= new Pool({ connectionString: config.databaseUrl, max: 10 });
+  // Managed Postgres (Neon, Render) needs TLS and says so in the URL.
+  const needsTls = /sslmode=(require|verify-ca|verify-full)/.test(config.databaseUrl);
+  pool ??= new Pool({
+    connectionString: config.databaseUrl,
+    max: 10,
+    ...(needsTls ? { ssl: { rejectUnauthorized: false } } : {}),
+  });
   return pool;
 }
 
