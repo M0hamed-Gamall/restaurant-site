@@ -1,5 +1,6 @@
 import type { Pool, PoolClient } from 'pg';
 import { HttpError } from '../middleware/errors.js';
+import { normalizePhone } from '../orders/abuse.js';
 
 export type NewOrderInput = {
   customerName: string;
@@ -7,6 +8,7 @@ export type NewOrderInput = {
   address: string;
   notes?: string;
   items: { variantId: number; quantity: number }[];
+  flagReason?: string | null;
 };
 
 export type OrderLine = {
@@ -27,6 +29,14 @@ export type Order = {
   items: OrderLine[];
 };
 
+export type StaffOrder = Order & {
+  customerName: string;
+  phone: string;
+  address: string;
+  notes: string | null;
+  flagReason: string | null;
+};
+
 type VariantRow = {
   variant_id: number;
   label: string;
@@ -34,6 +44,16 @@ type VariantRow = {
   item_id: number;
   name: string;
   is_available: boolean;
+};
+
+/** What each status may become. Anything else is refused. */
+export const NEXT_STATUSES: Record<string, string[]> = {
+  pending: ['confirmed', 'cancelled'],
+  confirmed: ['preparing', 'cancelled'],
+  preparing: ['out_for_delivery', 'cancelled'],
+  out_for_delivery: ['delivered', 'cancelled'],
+  delivered: [],
+  cancelled: [],
 };
 
 /**
@@ -80,10 +100,18 @@ export async function createOrder(pool: Pool, input: NewOrderInput): Promise<Ord
     const totalEgp = lines.reduce((sum, line) => sum + line.lineTotalEgp, 0);
 
     const { rows: orderRows } = await client.query<{ id: number; status: string; created_at: Date }>(
-      `INSERT INTO orders (customer_name, phone, address, notes, total_egp)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO orders (customer_name, phone, phone_digits, address, notes, total_egp, flag_reason)
+       VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING id, status, created_at`,
-      [input.customerName, input.phone, input.address, input.notes ?? null, totalEgp],
+      [
+        input.customerName,
+        input.phone,
+        normalizePhone(input.phone),
+        input.address,
+        input.notes ?? null,
+        totalEgp,
+        input.flagReason ?? null,
+      ],
     );
     const order = orderRows[0];
 
@@ -110,4 +138,128 @@ export async function createOrder(pool: Pool, input: NewOrderInput): Promise<Ord
   } finally {
     client.release();
   }
+}
+
+type StaffOrderRow = {
+  id: number;
+  status: string;
+  total_egp: string;
+  created_at: Date;
+  customer_name: string;
+  phone: string;
+  address: string;
+  notes: string | null;
+  flag_reason: string | null;
+};
+
+type StaffLineRow = {
+  order_id: number;
+  menu_item_variant_id: number | null;
+  menu_item_id: number;
+  variant_label: string;
+  quantity: number;
+  unit_price_egp: string;
+  name: string;
+};
+
+async function withLines(pool: Pool, rows: StaffOrderRow[]): Promise<StaffOrder[]> {
+  if (rows.length === 0) return [];
+
+  const ids = rows.map((row) => row.id);
+  const placeholders = ids.map((_, index) => `$${index + 1}`).join(', ');
+  const { rows: lineRows } = await pool.query<StaffLineRow>(
+    `SELECT oi.order_id, oi.menu_item_variant_id, oi.menu_item_id, oi.variant_label,
+            oi.quantity, oi.unit_price_egp, mi.name
+       FROM order_items oi
+       JOIN menu_items mi ON mi.id = oi.menu_item_id
+      WHERE oi.order_id IN (${placeholders})
+      ORDER BY oi.id`,
+    ids,
+  );
+
+  const byOrder = new Map<number, OrderLine[]>();
+  for (const line of lineRows) {
+    const lines = byOrder.get(line.order_id) ?? [];
+    const unitPriceEgp = Number(line.unit_price_egp);
+    lines.push({
+      variantId: line.menu_item_variant_id ?? 0,
+      menuItemId: line.menu_item_id,
+      name: line.name,
+      variantLabel: line.variant_label,
+      quantity: line.quantity,
+      unitPriceEgp,
+      lineTotalEgp: unitPriceEgp * line.quantity,
+    });
+    byOrder.set(line.order_id, lines);
+  }
+
+  return rows.map((row) => ({
+    id: row.id,
+    status: row.status,
+    totalEgp: Number(row.total_egp),
+    createdAt: new Date(row.created_at).toISOString(),
+    customerName: row.customer_name,
+    phone: row.phone,
+    address: row.address,
+    notes: row.notes,
+    flagReason: row.flag_reason,
+    items: byOrder.get(row.id) ?? [],
+  }));
+}
+
+const STAFF_ORDER_COLUMNS = `id, status, total_egp, created_at, customer_name, phone, address, notes, flag_reason`;
+
+/** Newest first, optionally only one status, with a simple "before this id" cursor. */
+export async function listOrders(
+  pool: Pool,
+  options: { status?: string; limit?: number; beforeId?: number } = {},
+): Promise<StaffOrder[]> {
+  const limit = Math.min(Math.max(options.limit ?? 30, 1), 100);
+  const conditions: string[] = [];
+  const values: unknown[] = [];
+
+  if (options.status) {
+    values.push(options.status);
+    conditions.push(`status = $${values.length}`);
+  }
+  if (options.beforeId) {
+    values.push(options.beforeId);
+    conditions.push(`id < $${values.length}`);
+  }
+
+  values.push(limit);
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  const { rows } = await pool.query<StaffOrderRow>(
+    `SELECT ${STAFF_ORDER_COLUMNS} FROM orders ${where} ORDER BY id DESC LIMIT $${values.length}`,
+    values,
+  );
+
+  return withLines(pool, rows);
+}
+
+export async function findOrder(pool: Pool, id: number): Promise<StaffOrder | null> {
+  const { rows } = await pool.query<StaffOrderRow>(
+    `SELECT ${STAFF_ORDER_COLUMNS} FROM orders WHERE id = $1`,
+    [id],
+  );
+
+  const [order] = await withLines(pool, rows);
+  return order ?? null;
+}
+
+/** Moves an order to the next status, refusing anything the enum does not allow. */
+export async function updateOrderStatus(pool: Pool, id: number, next: string): Promise<StaffOrder> {
+  const { rows } = await pool.query<{ status: string }>('SELECT status FROM orders WHERE id = $1', [id]);
+  const current = rows[0];
+  if (!current) throw new HttpError(404, `Order ${id} does not exist`, 'unknown_order');
+
+  const allowed = NEXT_STATUSES[current.status] ?? [];
+  if (!allowed.includes(next)) {
+    throw new HttpError(409, `Order ${id} cannot go from ${current.status} to ${next}`, 'invalid_transition');
+  }
+
+  await pool.query('UPDATE orders SET status = $1 WHERE id = $2', [next, id]);
+  const order = await findOrder(pool, id);
+  if (!order) throw new HttpError(404, `Order ${id} does not exist`, 'unknown_order');
+  return order;
 }

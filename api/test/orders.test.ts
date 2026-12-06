@@ -1,11 +1,16 @@
 import request from 'supertest';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Pool } from 'pg';
 import { createApp } from '../src/app.js';
+import { resetRateLimits } from '../src/auth/rateLimit.js';
 import { clearMenu, createTestPool, seedTestMenu, type TestMenu } from './helpers.js';
 
 let pool: Pool;
 let menu: TestMenu;
+
+beforeEach(() => {
+  resetRateLimits();
+});
 
 afterEach(async () => {
   await pool?.end();
