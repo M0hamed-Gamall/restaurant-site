@@ -37,7 +37,7 @@ export function CategoryNav({ categories }: { categories: NavCategory[] }) {
   return (
     <nav
       aria-label="أقسام المنيو"
-      className="sticky top-16 z-30 border-b border-stone-200 bg-white/95 backdrop-blur sm:top-20"
+      className="sticky top-16 z-30 border-b border-line bg-surface/95 backdrop-blur sm:top-20"
     >
       <div className="mx-auto flex max-w-6xl gap-1.5 overflow-x-auto px-4 py-2.5 sm:px-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {categories.map((category) => {
@@ -48,7 +48,7 @@ export function CategoryNav({ categories }: { categories: NavCategory[] }) {
               href={`#${category.slug}`}
               aria-current={isActive ? 'true' : undefined}
               className={`shrink-0 rounded-lg px-3.5 py-2 text-sm font-extrabold transition ${
-                isActive ? 'bg-ink text-white' : 'text-stone-500 hover:bg-stone-100 hover:text-ink'
+                isActive ? 'bg-strong text-on-strong' : 'text-muted hover:bg-surface-3 hover:text-fg'
               }`}
             >
               {category.name}

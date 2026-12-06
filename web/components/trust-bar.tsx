@@ -1,14 +1,12 @@
 const POINTS = [
   {
-    title: 'منيو كامل',
-    detail: 'مشويات وصواني وبيتزا وبرجر في مكان واحد',
-    icon: (
-      <path d="M4 6h16M4 12h16M4 18h10" strokeLinecap="round" strokeWidth="2" />
-    ),
+    title: 'المنيو كله في صفحة',
+    detail: '١١ قسم، من الصواني للكريب، وكل صنف مكتوب بسعره.',
+    icon: <path d="M4 6h16M4 12h16M4 18h10" strokeLinecap="round" strokeWidth="2" />,
   },
   {
-    title: 'توصيل لحد الباب',
-    detail: 'دكرنس والمنزلة، والطلب بالتليفون أو من الموقع',
+    title: 'توصيل للكردي والمنزلة',
+    detail: 'بنكلمك نأكد الطلب قبل ما يطلع من المطبخ.',
     icon: (
       <>
         <path d="M3 7h11v9H3z" strokeWidth="2" />
@@ -19,36 +17,30 @@ const POINTS = [
     ),
   },
   {
-    title: 'الدفع كاش عند التسليم',
-    detail: 'مفيش دفع أونلاين ولا بيانات كارت',
+    title: 'كاش لما تستلم',
+    detail: 'مفيش دفع أونلاين ولا بيانات كارت.',
     icon: (
       <>
-        <rect x="2.5" y="6" width="19" height="12" rx="2" strokeWidth="2" />
+        <rect x="2.5" y="6" width="19" height="12" rx="1" strokeWidth="2" />
         <circle cx="12" cy="12" r="2.5" strokeWidth="2" />
       </>
     ),
   },
 ];
 
-/** The three-line promise under the hero, the way a good shop signs its window. */
+/** Three lines under the hero, the way a shop writes its terms on the window. */
 export function TrustBar() {
   return (
-    <section className="border-b border-stone-200 bg-white">
-      <ul className="mx-auto grid max-w-6xl divide-y divide-stone-200 sm:grid-cols-3 sm:divide-x sm:divide-x-reverse sm:divide-y-0">
+    <section className="border-b border-line bg-surface-3/60">
+      <ul className="mx-auto grid max-w-6xl divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-x-reverse sm:divide-y-0">
         {POINTS.map((point) => (
-          <li key={point.title} className="flex items-center gap-3 px-4 py-4 sm:px-6 sm:py-6">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              className="h-7 w-7 shrink-0 text-brand"
-              aria-hidden
-            >
+          <li key={point.title} className="flex items-start gap-3 px-4 py-4 sm:px-6 sm:py-5">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" className="mt-0.5 h-6 w-6 shrink-0 text-brand-text" aria-hidden>
               {point.icon}
             </svg>
             <div>
-              <p className="text-sm font-black text-ink">{point.title}</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-stone-500">{point.detail}</p>
+              <p className="text-sm font-black text-fg">{point.title}</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted">{point.detail}</p>
             </div>
           </li>
         ))}

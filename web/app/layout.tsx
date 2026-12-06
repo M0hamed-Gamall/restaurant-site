@@ -21,13 +21,26 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#5e0a10',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#100e0d' },
+  ],
 };
+
+/**
+ * Runs before the first paint: the saved choice if there is one, otherwise
+ * whatever the phone is set to. Without this the page would flash white for a
+ * dark-mode customer on every navigation.
+ */
+const themeScript = `(function(){try{var s=localStorage.getItem('makani-theme');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark');}catch(e){}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={cairo.variable}>
-      <body className="min-h-screen bg-white text-ink antialiased">{children}</body>
+    <html lang="ar" dir="rtl" className={cairo.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="min-h-screen bg-surface text-fg antialiased">{children}</body>
     </html>
   );
 }

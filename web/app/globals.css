@@ -1,20 +1,103 @@
 @import 'tailwindcss';
 
-@theme {
-  /* Taken from the printed menu: the red of the wordmark and the yellow of the sun. */
+/* Dark is a class on <html>, not only the phone's setting: the customer can pick. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Two skins, one set of names.
+ *
+ * Light is the printed menu: paper, black ink, the red of the wordmark.
+ * Dark is the grill after midnight: charcoal surfaces, and the same red and
+ * yellow still doing the shouting. Everything below is a named surface or a
+ * named piece of type, so a component never has to know which skin is on.
+ */
+:root {
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --surface-3: #f4f2ee;
+  --fg: #0e0e0e;
+  --fg-soft: #292524;
+  --muted: #57534e;
+  --muted-2: #a09a94;
+  --line: #e7e5e4;
+  --strong: #0e0e0e;
+  --on-strong: #ffffff;
+  --cream: #fffaf1;
+  --panel: #0e0e0e;
+  --on-panel: #ffffff;
+  --brand-text: #c81e23;
+  --brand-text-strong: #8f0f14;
+  --brand-deep-text: #5e0a10;
+  --ok-bg: #ecfdf5;
+  --ok-fg: #047857;
+  --ok-line: #a7f3d0;
+  --ok-dot: #10b981;
+  --danger-bg: #fef2f2;
+  --danger-fg: #991b1b;
+  --danger-line: #fecaca;
+  color-scheme: light;
+}
+
+.dark {
+  --surface: #100e0d;
+  --surface-2: #1a1715;
+  --surface-3: #241f1b;
+  --fg: #f7f2ea;
+  --fg-soft: #e6ded4;
+  --muted: #b9aea2;
+  --muted-2: #8b8177;
+  --line: #332c27;
+  --strong: #f7f2ea;
+  --on-strong: #14110f;
+  --cream: #201b17;
+  --panel: #191614;
+  --on-panel: #f7f2ea;
+  --brand-text: #ff6f6f;
+  --brand-text-strong: #ffa3a3;
+  --brand-deep-text: #ffc4c4;
+  --ok-bg: #0a2a20;
+  --ok-fg: #6ee7b7;
+  --ok-line: #115e46;
+  --ok-dot: #34d399;
+  --danger-bg: #2b1113;
+  --danger-fg: #fca5a5;
+  --danger-line: #7f1d1d;
+  color-scheme: dark;
+}
+
+@theme inline {
+  /* The two colours that never change, straight off the printed menu. */
   --color-brand: #e11d22;
   --color-brand-dark: #b3141b;
   --color-brand-deep: #5e0a10;
   --color-sun: #ffdf01;
-  --color-cream: #fffaf1;
-  --color-ink: #0e0e0e;
+
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-fg: var(--fg);
+  --color-fg-soft: var(--fg-soft);
+  --color-muted: var(--muted);
+  --color-muted-2: var(--muted-2);
+  --color-line: var(--line);
+  --color-strong: var(--strong);
+  --color-on-strong: var(--on-strong);
+  --color-cream: var(--cream);
+  --color-panel: var(--panel);
+  --color-on-panel: var(--on-panel);
+  --color-brand-text: var(--brand-text);
+  --color-brand-text-strong: var(--brand-text-strong);
+  --color-brand-deep-text: var(--brand-deep-text);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-fg: var(--ok-fg);
+  --color-ok-line: var(--ok-line);
+  --color-ok-dot: var(--ok-dot);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-line: var(--danger-line);
 
   --font-sans: var(--font-cairo), 'Cairo', 'Noto Kufi Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
   --font-display: var(--font-cairo), 'Cairo', 'Noto Kufi Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
-}
-
-:root {
-  color-scheme: light;
 }
 
 body {
@@ -31,21 +114,42 @@ body {
 
 /* A hairline under a section header, the way a printed menu rules one off. */
 .rule {
-  border-top: 1px solid var(--color-stone-200, #e7e5e4);
+  border-top: 1px solid var(--line);
 }
 
-/* The tile that stands in for a dish photo until the restaurant sends its own. */
+/*
+ * The stand-in for a dish that has no photo yet: the name set big on paper,
+ * with one red rule through it so it reads as designed, not as a missing image.
+ */
 .tile {
-  background-color: var(--color-cream);
-  background-image:
-    linear-gradient(135deg, rgba(225, 29, 34, 0.08) 0%, rgba(225, 29, 34, 0) 55%),
-    radial-gradient(circle at 82% 18%, rgba(255, 223, 1, 0.35), transparent 45%);
+  position: relative;
+  background-color: var(--cream);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--brand) 6%, transparent) 0 2px,
+    transparent 2px 9px
+  );
+}
+
+.tile::after {
+  content: '';
+  position: absolute;
+  inset-inline: 1.25rem;
+  bottom: 0.9rem;
+  height: 3px;
+  background: var(--brand);
+  opacity: 0.85;
 }
 
 /* A quiet leader of dots between a dish and its price, the way a printed menu does it. */
 .price-leader {
-  background-image: radial-gradient(circle, rgba(120, 113, 108, 0.45) 1px, transparent 1px);
+  background-image: radial-gradient(circle, var(--muted-2) 1px, transparent 1px);
   background-size: 6px 6px;
   background-repeat: repeat-x;
   background-position: center;
+}
+
+/* Photos and panels that bleed past the container edge, without a scrollbar. */
+.bleed {
+  margin-inline-end: calc(50% - 50vw);
 }

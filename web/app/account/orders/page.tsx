@@ -48,13 +48,13 @@ export default async function MyOrdersPage() {
 
       <main className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
         {failed ? (
-          <p className="mt-6 rounded-2xl bg-white p-4 text-sm text-stone-700 ring-1 ring-red-200">
+          <p className="mt-6 rounded-2xl bg-surface p-4 text-sm text-fg-soft ring-1 ring-danger-line">
             مش قادرين نجيب طلباتك دلوقتي. جرّب تحدّث الصفحة.
           </p>
         ) : orders.length === 0 ? (
-          <div className="mt-6 rounded-2xl bg-white p-5 ring-1 ring-stone-200">
-            <p className="font-bold text-stone-900">مفيش طلبات على الحساب ده لسه.</p>
-            <p className="mt-2 text-sm leading-relaxed text-stone-600">
+          <div className="mt-6 rounded-2xl bg-surface p-5 ring-1 ring-line">
+            <p className="font-bold text-fg-soft">مفيش طلبات على الحساب ده لسه.</p>
+            <p className="mt-2 text-sm leading-relaxed text-muted">
               الطلبات اللي بتتعمل من غير حساب مش بتظهر هنا، حتى لو بنفس الرقم، لأننا بنتأكد من
               صاحب الرقم بعدين.
             </p>
@@ -65,9 +65,9 @@ export default async function MyOrdersPage() {
         ) : (
           <div className="mt-5 space-y-4">
             {orders.map((order) => (
-              <article key={`${order.number}-${order.createdAt}`} className="rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+              <article key={`${order.number}-${order.createdAt}`} className="rounded-2xl bg-surface p-4 ring-1 ring-line">
                 <header className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-sm font-bold text-stone-500">
+                  <span className="font-mono text-sm font-bold text-muted">
                     {order.number ? `#${order.number}` : 'طلب'}
                   </span>
                   <span
@@ -77,7 +77,7 @@ export default async function MyOrdersPage() {
                   </span>
                 </header>
 
-                <p className="mt-1 text-xs text-stone-400">{formatOrderTime(order.createdAt)}</p>
+                <p className="mt-1 text-xs text-muted-2">{formatOrderTime(order.createdAt)}</p>
 
                 {order.confirmedAt && (order.status === 'confirmed' || order.status === 'preparing') ? (
                   <DeliveryCountdown confirmedAt={order.confirmedAt} />
@@ -89,19 +89,19 @@ export default async function MyOrdersPage() {
                   </p>
                 ) : null}
 
-                <ul className="mt-3 space-y-1 border-t border-stone-100 pt-3 text-sm text-stone-700">
+                <ul className="mt-3 space-y-1 border-t border-line pt-3 text-sm text-fg-soft">
                   {order.items.map((line) => (
                     <li key={`${line.menuItemId}-${line.variantId}`} className="flex justify-between gap-3">
                       <span>
                         {line.quantity} × {line.name}
                         {line.variantLabel ? ` — ${line.variantLabel}` : ''}
                       </span>
-                      <span className="shrink-0 text-stone-500">{formatEgp(line.lineTotalEgp)}</span>
+                      <span className="shrink-0 text-muted">{formatEgp(line.lineTotalEgp)}</span>
                     </li>
                   ))}
                 </ul>
 
-                <p className="mt-2 flex justify-between border-t border-stone-100 pt-2 text-sm font-black text-brand-deep">
+                <p className="mt-2 flex justify-between border-t border-line pt-2 text-sm font-black text-brand-deep-text">
                   <span>الإجمالي</span>
                   <span>{formatEgp(order.totalEgp)}</span>
                 </p>
@@ -110,11 +110,11 @@ export default async function MyOrdersPage() {
           </div>
         )}
 
-        <p className="mt-8 flex flex-wrap gap-4 text-xs font-bold text-stone-500">
-          <Link href="/order" className="hover:text-brand-dark">
+        <p className="mt-8 flex flex-wrap gap-4 text-xs font-bold text-muted">
+          <Link href="/order" className="hover:text-brand-text-strong">
             اطلب تاني
           </Link>
-          <Link href="/" className="hover:text-brand-dark">
+          <Link href="/" className="hover:text-brand-text-strong">
             الموقع
           </Link>
         </p>

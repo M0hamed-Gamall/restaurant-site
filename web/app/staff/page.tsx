@@ -47,18 +47,18 @@ export default async function StaffPage() {
 
       <main className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
         {failed ? (
-          <p className="mt-6 rounded-2xl bg-white p-4 text-sm text-stone-700 ring-1 ring-red-200">
+          <p className="mt-6 rounded-2xl bg-surface p-4 text-sm text-fg-soft ring-1 ring-danger-line">
             مش قادرين نجيب الطلبات دلوقتي. جرّب تحدّث الصفحة، ولو فضلت كده يبقى فيه مشكلة في الاتصال بالـ API.
           </p>
         ) : (
           <OrdersBoard orders={orders} />
         )}
 
-        <p className="mt-8 flex flex-wrap gap-4 text-xs font-bold text-stone-500">
-          <Link href="/staff/password" className="hover:text-brand-dark">
+        <p className="mt-8 flex flex-wrap gap-4 text-xs font-bold text-muted">
+          <Link href="/staff/password" className="hover:text-brand-text-strong">
             تغيير كلمة السر
           </Link>
-          <Link href="/" className="hover:text-brand-dark">
+          <Link href="/" className="hover:text-brand-text-strong">
             الموقع
           </Link>
         </p>

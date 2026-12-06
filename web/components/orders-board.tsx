@@ -76,7 +76,7 @@ export function OrdersBoard({ orders }: { orders: StaffOrder[] }) {
 
   if (orders.length === 0) {
     return (
-      <p className="mt-8 rounded-2xl bg-white p-5 text-sm text-stone-600 ring-1 ring-stone-200">
+      <p className="mt-8 rounded-2xl bg-surface p-5 text-sm text-muted ring-1 ring-line">
         مفيش طلبات لسه. الصفحة بتحدّث نفسها كل ٥ ثواني.
       </p>
     );
@@ -85,15 +85,15 @@ export function OrdersBoard({ orders }: { orders: StaffOrder[] }) {
   return (
     <div className="mt-5 space-y-4">
       {error ? (
-        <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-800 ring-1 ring-red-200">{error}</p>
+        <p className="rounded-xl bg-danger-bg p-3 text-sm font-semibold text-danger-fg ring-1 ring-danger-line">{error}</p>
       ) : null}
 
       {orders.map((order) => (
-        <article key={order.id} className="rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+        <article key={order.id} className="rounded-2xl bg-surface p-4 ring-1 ring-line">
           <header className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-2">
-              <span className="font-mono text-sm font-bold text-stone-500">#{order.id}</span>
-              <span className="rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] font-bold text-stone-600">
+              <span className="font-mono text-sm font-bold text-muted">#{order.id}</span>
+              <span className="rounded-md bg-surface-3 px-1.5 py-0.5 text-[11px] font-bold text-muted">
                 {order.number ? `رقم العميل #${order.number}` : 'ضيف'}
               </span>
             </span>
@@ -102,24 +102,24 @@ export function OrdersBoard({ orders }: { orders: StaffOrder[] }) {
             </span>
           </header>
 
-          <p className="mt-1 text-xs text-stone-400">
+          <p className="mt-1 text-xs text-muted-2">
             {formatOrderTime(order.createdAt)}
             {order.confirmedAt ? ` · اتأكد ${formatClockTime(order.confirmedAt)}` : ''}
           </p>
 
           {order.flagReason ? (
-            <p className="mt-2 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-800">
+            <p className="mt-2 rounded-lg bg-danger-bg px-2.5 py-1.5 text-xs font-bold text-danger-fg">
               نفس الرقم ده جه قبل كده باسم تاني
             </p>
           ) : null}
 
           <div className="mt-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate font-bold text-stone-900">{order.customerName}</p>
+              <p className="truncate font-bold text-fg-soft">{order.customerName}</p>
               <a
                 href={`tel:${order.phone}`}
                 dir="ltr"
-                className="mt-0.5 block text-lg font-black tracking-wide text-brand-dark"
+                className="mt-0.5 block text-lg font-black tracking-wide text-brand-text-strong"
               >
                 {order.phone}
               </a>
@@ -132,22 +132,22 @@ export function OrdersBoard({ orders }: { orders: StaffOrder[] }) {
             </a>
           </div>
 
-          <p className="mt-2 text-sm leading-relaxed text-stone-600">{order.address}</p>
-          {order.notes ? <p className="mt-1 text-xs text-stone-500">ملاحظات: {order.notes}</p> : null}
+          <p className="mt-2 text-sm leading-relaxed text-muted">{order.address}</p>
+          {order.notes ? <p className="mt-1 text-xs text-muted">ملاحظات: {order.notes}</p> : null}
 
-          <ul className="mt-3 space-y-1 border-t border-stone-100 pt-3 text-sm text-stone-700">
+          <ul className="mt-3 space-y-1 border-t border-line pt-3 text-sm text-fg-soft">
             {order.items.map((line) => (
               <li key={`${line.menuItemId}-${line.variantId}`} className="flex justify-between gap-3">
                 <span>
                   {line.quantity} × {line.name}
                   {line.variantLabel ? ` — ${line.variantLabel}` : ''}
                 </span>
-                <span className="shrink-0 text-stone-500">{formatEgp(line.lineTotalEgp)}</span>
+                <span className="shrink-0 text-muted">{formatEgp(line.lineTotalEgp)}</span>
               </li>
             ))}
           </ul>
 
-          <p className="mt-2 flex justify-between border-t border-stone-100 pt-2 text-sm font-black text-brand-deep">
+          <p className="mt-2 flex justify-between border-t border-line pt-2 text-sm font-black text-brand-deep-text">
             <span>الإجمالي</span>
             <span>{formatEgp(order.totalEgp)}</span>
           </p>
@@ -162,7 +162,7 @@ export function OrdersBoard({ orders }: { orders: StaffOrder[] }) {
                   onClick={() => changeStatus(order.id, action.status)}
                   className={
                     action.status === 'cancelled'
-                      ? 'rounded-xl border border-stone-300 px-3.5 py-2 text-xs font-bold text-stone-600 disabled:opacity-50'
+                      ? 'rounded-xl border border-line px-3.5 py-2 text-xs font-bold text-muted disabled:opacity-50'
                       : 'rounded-xl bg-brand-deep px-3.5 py-2 text-xs font-bold text-white disabled:opacity-50'
                   }
                 >

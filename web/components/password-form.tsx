@@ -56,7 +56,7 @@ export function PasswordForm() {
         placeholder="كلمة السر الحالية"
         dir="ltr"
         autoComplete="current-password"
-        className="w-full rounded-xl bg-white px-4 py-3 text-start text-sm ring-1 ring-stone-300 outline-none focus:ring-2 focus:ring-brand"
+        className="w-full rounded-xl bg-surface px-4 py-3 text-start text-sm ring-1 ring-line outline-none focus:ring-2 focus:ring-brand"
       />
       <input
         required
@@ -67,14 +67,14 @@ export function PasswordForm() {
         placeholder="كلمة السر الجديدة (١٠ حروف على الأقل)"
         dir="ltr"
         autoComplete="new-password"
-        className="w-full rounded-xl bg-white px-4 py-3 text-start text-sm ring-1 ring-stone-300 outline-none focus:ring-2 focus:ring-brand"
+        className="w-full rounded-xl bg-surface px-4 py-3 text-start text-sm ring-1 ring-line outline-none focus:ring-2 focus:ring-brand"
       />
 
       {error ? (
-        <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-800 ring-1 ring-red-200">{error}</p>
+        <p className="rounded-xl bg-danger-bg p-3 text-sm font-semibold text-danger-fg ring-1 ring-danger-line">{error}</p>
       ) : null}
       {message ? (
-        <p className="rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">
+        <p className="rounded-xl bg-ok-bg p-3 text-sm font-semibold text-ok-fg ring-1 ring-ok-line">
           {message}
         </p>
       ) : null}

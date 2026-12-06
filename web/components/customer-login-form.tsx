@@ -52,7 +52,7 @@ export function CustomerLoginForm() {
         inputMode="tel"
         dir="ltr"
         autoComplete="tel"
-        className="w-full rounded-xl bg-white px-4 py-3 text-start text-sm ring-1 ring-stone-300 outline-none focus:ring-2 focus:ring-brand"
+        className="w-full rounded-xl bg-surface px-4 py-3 text-start text-sm ring-1 ring-line outline-none focus:ring-2 focus:ring-brand"
       />
       <input
         required
@@ -62,11 +62,11 @@ export function CustomerLoginForm() {
         placeholder="كلمة السر"
         dir="ltr"
         autoComplete="current-password"
-        className="w-full rounded-xl bg-white px-4 py-3 text-start text-sm ring-1 ring-stone-300 outline-none focus:ring-2 focus:ring-brand"
+        className="w-full rounded-xl bg-surface px-4 py-3 text-start text-sm ring-1 ring-line outline-none focus:ring-2 focus:ring-brand"
       />
 
       {error ? (
-        <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-800 ring-1 ring-red-200">{error}</p>
+        <p className="rounded-xl bg-danger-bg p-3 text-sm font-semibold text-danger-fg ring-1 ring-danger-line">{error}</p>
       ) : null}
 
       <button

@@ -1,12 +1,13 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { AccountMenu } from '@/components/account-menu';
+import { ThemeToggle } from '@/components/theme-toggle';
 import { customerUser } from '@/lib/customer-session';
 import { RESTAURANT } from '@/lib/restaurant';
 
 const NAV_LINKS = [
   { href: '/#menu', label: 'المنيو' },
-  { href: '/#picks', label: 'أشهر الأصناف' },
+  { href: '/#picks', label: 'ابدأ من هنا' },
   { href: '/#about', label: 'عن المكان' },
   { href: '/#contact', label: 'اتصل بينا' },
 ];
@@ -20,13 +21,13 @@ export async function SiteHeader() {
   const user = await customerUser();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200 bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:h-20 sm:gap-3 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2.5">
           <Image src="/logo.png" alt="" width={48} height={48} priority className="h-8 w-8 object-contain sm:h-11 sm:w-11" />
           <span className="leading-none">
-            <span className="block text-base font-black tracking-tight text-ink sm:text-xl">{RESTAURANT.name}</span>
-            <span className="mt-1 block text-[9px] font-extrabold tracking-[0.3em] text-brand">MAKANI</span>
+            <span className="block text-base font-black tracking-tight text-fg sm:text-xl">{RESTAURANT.name}</span>
+            <span className="mt-1 block text-[9px] font-extrabold tracking-[0.3em] text-brand-text">MAKANI</span>
           </span>
         </Link>
 
@@ -35,7 +36,7 @@ export async function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm font-extrabold text-stone-600 transition hover:text-ink"
+              className="text-sm font-extrabold text-muted transition hover:text-fg"
             >
               {link.label}
             </Link>
@@ -46,10 +47,11 @@ export async function SiteHeader() {
           <a
             href={`tel:${RESTAURANT.phoneTel}`}
             dir="ltr"
-            className="hidden text-sm font-extrabold text-stone-700 transition hover:text-brand sm:block"
+            className="hidden text-sm font-extrabold text-fg-soft transition hover:text-brand-text sm:block"
           >
             {RESTAURANT.phoneDisplay}
           </a>
+          <ThemeToggle />
           <AccountMenu user={user ? { name: user.name, phone: user.phone } : null} />
           <Link
             href="/order"
