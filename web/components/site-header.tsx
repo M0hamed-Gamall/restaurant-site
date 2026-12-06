@@ -41,13 +41,21 @@ export async function SiteHeader() {
               {link.label}
             </Link>
           ))}
+          {/* The number sits right after "اتصل بينا" so the two read as one contact area. */}
+          <a
+            href={`tel:${RESTAURANT.phoneTel}`}
+            dir="ltr"
+            className="-ms-5 text-sm font-extrabold text-fg-soft transition hover:text-brand-text"
+          >
+            {RESTAURANT.phoneDisplay}
+          </a>
         </nav>
 
         <div className="ms-auto flex items-center gap-2 lg:ms-0">
           <a
             href={`tel:${RESTAURANT.phoneTel}`}
             dir="ltr"
-            className="hidden text-sm font-extrabold text-fg-soft transition hover:text-brand-text sm:block"
+            className="hidden text-sm font-extrabold text-fg-soft transition hover:text-brand-text sm:block lg:hidden"
           >
             {RESTAURANT.phoneDisplay}
           </a>
