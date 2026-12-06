@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { clearSavedDetails, prefillFields, readSavedDetails, saveDetails } from '@/lib/customer-details';
 import { formatEgp } from '@/lib/format';
 import type { MenuCategory, MenuItem, Order } from '@/lib/types';
 
@@ -18,7 +19,17 @@ function variantName(item: MenuItem, label: string): string {
   return label ? `${item.name} — ${label}` : item.name;
 }
 
-export function OrderForm({ categories }: { categories: MenuCategory[] }) {
+function deviceStorage(): Storage | null {
+  return typeof window === 'undefined' ? null : window.localStorage;
+}
+
+export function OrderForm({
+  categories,
+  accountPhone = null,
+}: {
+  categories: MenuCategory[];
+  accountPhone?: string | null;
+}) {
   const [quantities, setQuantities] = useState<Record<number, number>>({});
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
@@ -27,6 +38,28 @@ export function OrderForm({ categories }: { categories: MenuCategory[] }) {
   const [status, setStatus] = useState<Status>('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
+  const [hasSavedDetails, setHasSavedDetails] = useState(false);
+
+  // Someone ordering from the same phone twice should not retype their address.
+  useEffect(() => {
+    const saved = readSavedDetails(deviceStorage());
+    setHasSavedDetails(saved !== null);
+
+    const fields = prefillFields(saved, accountPhone);
+    setCustomerName(fields.customerName);
+    setPhone(fields.phone);
+    setAddress(fields.address);
+  }, [accountPhone]);
+
+  function forgetMyDetails() {
+    clearSavedDetails(deviceStorage());
+    setHasSavedDetails(false);
+
+    const fields = prefillFields(null, accountPhone);
+    setCustomerName(fields.customerName);
+    setPhone(fields.phone);
+    setAddress(fields.address);
+  }
 
   const chosen = useMemo<ChosenLine[]>(() => {
     const lines: ChosenLine[] = [];
@@ -88,6 +121,9 @@ export function OrderForm({ categories }: { categories: MenuCategory[] }) {
         throw new Error(data.message ?? 'مش قادرين نسجل الطلب دلوقتي.');
       }
 
+      // Only the delivery details are remembered, and only on this device.
+      saveDetails(deviceStorage(), { name: customerName, phone, address });
+      setHasSavedDetails(true);
       setPlacedOrder(data.order);
       setStatus('sent');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -225,6 +261,23 @@ export function OrderForm({ categories }: { categories: MenuCategory[] }) {
             rows={2}
             className="w-full rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-stone-300 outline-none focus:ring-2 focus:ring-brand"
           />
+
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-xs leading-relaxed text-stone-500">
+              {hasSavedDetails
+                ? 'حافظين الاسم والرقم والعنوان على الجهاز ده عشان تطلب أسرع.'
+                : 'لو طلبت من الجهاز ده تاني، هنملا بياناتك لوحدنا.'}
+            </p>
+            {hasSavedDetails ? (
+              <button
+                type="button"
+                onClick={forgetMyDetails}
+                className="shrink-0 rounded-xl border border-stone-300 px-3 py-2 text-xs font-bold text-stone-600"
+              >
+                امسح بياناتي
+              </button>
+            ) : null}
+          </div>
         </div>
       </section>
 
