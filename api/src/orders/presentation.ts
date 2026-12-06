@@ -8,6 +8,7 @@ export function publicOrder(order: Order) {
   return {
     number: order.number,
     status: order.status,
+    confirmedAt: order.confirmedAt,
     totalEgp: order.totalEgp,
     createdAt: order.createdAt,
     items: order.items,

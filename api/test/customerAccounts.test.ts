@@ -167,6 +167,33 @@ describe('GET /api/customer/orders', () => {
     expect(mine.body.orders[0].id).toBeUndefined();
   });
 
+  it('tells the customer when the kitchen confirmed the order', async () => {
+    const session = await register('01010121080').expect(201);
+    const token = session.body.token as string;
+
+    await request(app())
+      .post('/api/orders')
+      .set('authorization', `Bearer ${token}`)
+      .send(order('01010121080'))
+      .expect(201);
+
+    const mine = await request(app())
+      .get('/api/customer/orders')
+      .set('authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(mine.body.orders[0].confirmedAt).toBeNull();
+
+    const { rows } = await pool.query<{ id: number }>('SELECT id FROM orders LIMIT 1');
+    await pool.query("UPDATE orders SET status = 'confirmed', confirmed_at = now() WHERE id = $1", [rows[0].id]);
+
+    const after = await request(app())
+      .get('/api/customer/orders')
+      .set('authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(after.body.orders[0].status).toBe('confirmed');
+    expect(after.body.orders[0].confirmedAt).toBeTruthy();
+  });
+
   it('never shows a guest order that merely shares the phone number', async () => {
     // Placed before the account existed, exactly like a stranger ordering to that number.
     await request(app()).post('/api/orders').send(order('01010121080')).expect(201);

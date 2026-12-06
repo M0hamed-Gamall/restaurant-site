@@ -133,6 +133,28 @@ describe('PATCH /api/orders/:id/status', () => {
     }
   });
 
+  it('records the moment the kitchen confirmed the order', async () => {
+    await setUp();
+    const id = await placeOrder('01010121080', 'محمد جمال');
+
+    const confirmed = await request(createApp({ pool }))
+      .patch(`/api/orders/${id}/status`)
+      .set('authorization', `Bearer ${staffToken}`)
+      .send({ status: 'confirmed' })
+      .expect(200);
+
+    expect(confirmed.body.order.confirmedAt).toBeTruthy();
+
+    // Moving on does not restart the delivery countdown.
+    const preparing = await request(createApp({ pool }))
+      .patch(`/api/orders/${id}/status`)
+      .set('authorization', `Bearer ${staffToken}`)
+      .send({ status: 'preparing' })
+      .expect(200);
+
+    expect(preparing.body.order.confirmedAt).toBe(confirmed.body.order.confirmedAt);
+  });
+
   it('refuses a jump the kitchen cannot make', async () => {
     await setUp();
     const id = await placeOrder('01010121080', 'محمد جمال');

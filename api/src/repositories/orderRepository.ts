@@ -28,6 +28,8 @@ export type Order = {
   /** The customer's own running number; null for a guest order. */
   number: number | null;
   status: string;
+  /** When the kitchen confirmed it; the delivery countdown runs from here. */
+  confirmedAt: string | null;
   totalEgp: number;
   createdAt: string;
   items: OrderLine[];
@@ -179,6 +181,7 @@ export async function createOrder(pool: Pool, input: NewOrderInput): Promise<Ord
       id: order.id,
       number,
       status: order.status,
+      confirmedAt: null,
       totalEgp,
       createdAt: new Date(order.created_at).toISOString(),
       items: lines,
@@ -195,6 +198,7 @@ type StaffOrderRow = {
   id: number;
   user_id: number | null;
   status: string;
+  confirmed_at: Date | null;
   total_egp: string;
   created_at: Date;
   customer_name: string;
@@ -255,6 +259,7 @@ async function withLinesOnly(pool: Pool, rows: StaffOrderRow[]): Promise<StaffOr
     number: null,
     userId: row.user_id,
     status: row.status,
+    confirmedAt: row.confirmed_at ? new Date(row.confirmed_at).toISOString() : null,
     totalEgp: Number(row.total_egp),
     createdAt: new Date(row.created_at).toISOString(),
     customerName: row.customer_name,
@@ -266,7 +271,7 @@ async function withLinesOnly(pool: Pool, rows: StaffOrderRow[]): Promise<StaffOr
   }));
 }
 
-const STAFF_ORDER_COLUMNS = `id, user_id, status, total_egp, created_at, customer_name, phone, address, notes, flag_reason`;
+const STAFF_ORDER_COLUMNS = `id, user_id, status, confirmed_at, total_egp, created_at, customer_name, phone, address, notes, flag_reason`;
 
 /** Newest first, optionally only one status, with a simple "before this id" cursor. */
 export async function listOrders(
@@ -331,7 +336,14 @@ export async function updateOrderStatus(pool: Pool, id: number, next: string): P
     throw new HttpError(409, `Order ${id} cannot go from ${current.status} to ${next}`, 'invalid_transition');
   }
 
-  await pool.query('UPDATE orders SET status = $1 WHERE id = $2', [next, id]);
+  // Confirming starts the countdown, so the first confirmation time is kept.
+  await pool.query(
+    `UPDATE orders
+        SET status = $1,
+            confirmed_at = CASE WHEN $1 = 'confirmed' THEN COALESCE(confirmed_at, now()) ELSE confirmed_at END
+      WHERE id = $2`,
+    [next, id],
+  );
   const order = await findOrder(pool, id);
   if (!order) throw new HttpError(404, `Order ${id} does not exist`, 'unknown_order');
   return order;

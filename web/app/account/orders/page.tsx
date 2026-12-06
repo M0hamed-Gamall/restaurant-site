@@ -1,9 +1,11 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { AutoRefresh } from '@/components/auto-refresh';
 import { CustomerLogoutButton } from '@/components/customer-logout-button';
+import { DeliveryCountdown } from '@/components/delivery-countdown';
 import { SiteHeader } from '@/components/site-header';
 import { formatEgp, formatOrderTime } from '@/lib/format';
-import { STATUS_LABELS, STATUS_STYLES } from '@/lib/order-status';
+import { customerStatusLabel, STATUS_STYLES } from '@/lib/order-status';
 import { customerToken, customerUser, fetchMyOrders } from '@/lib/customer-session';
 import type { Order } from '@/lib/types';
 
@@ -42,6 +44,8 @@ export default async function MyOrdersPage() {
         </div>
       </header>
 
+      <AutoRefresh />
+
       <main className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
         {failed ? (
           <p className="mt-6 rounded-2xl bg-white p-4 text-sm text-stone-700 ring-1 ring-red-200">
@@ -69,11 +73,21 @@ export default async function MyOrdersPage() {
                   <span
                     className={`rounded-full px-2.5 py-1 text-xs font-extrabold ${STATUS_STYLES[order.status] ?? ''}`}
                   >
-                    {STATUS_LABELS[order.status] ?? order.status}
+                    {customerStatusLabel(order.status)}
                   </span>
                 </header>
 
                 <p className="mt-1 text-xs text-stone-400">{formatOrderTime(order.createdAt)}</p>
+
+                {order.confirmedAt && (order.status === 'confirmed' || order.status === 'preparing') ? (
+                  <DeliveryCountdown confirmedAt={order.confirmedAt} />
+                ) : null}
+
+                {order.status === 'out_for_delivery' ? (
+                  <p className="mt-2 rounded-xl bg-purple-50 px-3 py-2 text-xs font-bold text-purple-900 ring-1 ring-purple-200">
+                    الطلب خرج مع الدليفري وفي الطريق إليك.
+                  </p>
+                ) : null}
 
                 <ul className="mt-3 space-y-1 border-t border-stone-100 pt-3 text-sm text-stone-700">
                   {order.items.map((line) => (

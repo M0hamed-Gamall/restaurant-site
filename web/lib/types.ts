@@ -34,6 +34,8 @@ export type OrderLine = {
 export type Order = {
   number: number | null;
   status: string;
+  /** When the kitchen confirmed it; the delivery countdown runs from here. */
+  confirmedAt: string | null;
   totalEgp: number;
   createdAt: string;
   items: OrderLine[];

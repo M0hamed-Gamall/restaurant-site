@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useTransition } from 'react';
-import { formatEgp, formatOrderTime } from '@/lib/format';
+import { formatClockTime, formatEgp, formatOrderTime } from '@/lib/format';
 import { STATUS_LABELS, STATUS_STYLES } from '@/lib/order-status';
 import type { StaffOrder } from '@/lib/types';
 
@@ -102,7 +102,10 @@ export function OrdersBoard({ orders }: { orders: StaffOrder[] }) {
             </span>
           </header>
 
-          <p className="mt-1 text-xs text-stone-400">{formatOrderTime(order.createdAt)}</p>
+          <p className="mt-1 text-xs text-stone-400">
+            {formatOrderTime(order.createdAt)}
+            {order.confirmedAt ? ` · اتأكد ${formatClockTime(order.confirmedAt)}` : ''}
+          </p>
 
           {order.flagReason ? (
             <p className="mt-2 rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-800">

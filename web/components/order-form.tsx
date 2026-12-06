@@ -171,7 +171,11 @@ export function OrderForm({
     return (
       <div className="mx-auto mt-8 max-w-xl rounded-2xl border border-emerald-200 bg-white p-6">
         <p className="text-[11px] font-extrabold tracking-[0.3em] text-emerald-700">تم</p>
-        <h2 className="display mt-2 text-3xl text-ink">وصلنا طلبك</h2>
+        <h2 className="display mt-2 text-3xl text-ink">تم استلام الطلب</h2>
+        <p className="mt-2 text-sm leading-relaxed text-stone-600">
+          هنكلمك على {phone} نأكد الطلب. أول ما المطبخ يبدأ التحضير هيظهرلك في طلباتي عدّاد بوقت
+          التوصيل.
+        </p>
         <p className="mt-3 text-sm text-stone-700">
           {placedOrder.number ? (
             <>
@@ -191,9 +195,7 @@ export function OrderForm({
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-sm leading-relaxed text-stone-600">
-          هنتصل بك على {phone} لتأكيد الطلب. الدفع كاش عند التسليم.
-        </p>
+        <p className="mt-4 text-sm leading-relaxed text-stone-600">الدفع كاش عند التسليم.</p>
         <div className="mt-5 flex flex-wrap gap-3">
           <Link href="/" className="rounded-lg border-2 border-ink px-4 py-2.5 text-xs font-extrabold text-ink">
             رجوع للمنيو

@@ -56,6 +56,13 @@ export function formatOrderTime(iso: string, now: Date = new Date()): string {
   return `${formatter.format(at)}، ${time}`;
 }
 
+/** Just the clock time, for "confirmed at 8:31" on the staff board. */
+export function formatClockTime(iso: string): string {
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return '';
+  return cairoTimeFormatter.format(at);
+}
+
 /**
  * How many orders still need work, in the Arabic a shift leader would actually say.
  * Arabic changes the noun with the count, so this is not just a number glued to a word.
