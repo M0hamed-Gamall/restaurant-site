@@ -15,9 +15,15 @@ export const RESTAURANT = {
     closesAt: '02:00',
     timeZone: 'Africa/Cairo',
   },
-  instagram: {
-    handle: 'makaniOfficial',
-    url: 'https://www.instagram.com/makaniOfficial/',
+  /**
+   * The menu prints three handles: "makani مكاني" on Facebook, "makani Restaurant"
+   * on Instagram and "makaniofficial" on TikTok. Only the TikTok one can be turned
+   * into a link with confidence, so it is the only one the site shows. Facebook and
+   * Instagram go back in once the exact page URLs are confirmed.
+   */
+  tiktok: {
+    handle: 'makaniofficial',
+    url: 'https://www.tiktok.com/@makaniofficial',
   },
 } as const;
 

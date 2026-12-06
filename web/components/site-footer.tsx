@@ -52,12 +52,12 @@ export function SiteFooter() {
             </Link>
             <p>
               <a
-                href={RESTAURANT.instagram.url}
+                href={RESTAURANT.tiktok.url}
                 className="font-bold text-white hover:text-sun"
                 target="_blank"
                 rel="noreferrer"
               >
-                إنستجرام <span dir="ltr">@{RESTAURANT.instagram.handle}</span>
+                تيك توك <span dir="ltr">@{RESTAURANT.tiktok.handle}</span>
               </a>
             </p>
             <p className="text-xs text-white/50">الدفع كاش عند التسليم.</p>
