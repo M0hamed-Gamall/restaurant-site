@@ -123,6 +123,21 @@ Order body:
 Prices are never taken from the request. The API reads the price of each chosen variant from the database,
 inside a transaction, and calculates the total itself. `variantId` is the id from `GET /api/menu`.
 
+## Accounts
+
+Customers never sign in: ordering is guest checkout, on purpose. Staff have real accounts in `users`, with
+one of two roles. `admin` can read orders, move their status and manage the menu; `staff` can read orders and
+move their status. What a role may do lives in `api/src/auth/permissions.ts`, so adding a third role is one
+entry there and one migration line for the `CHECK` constraint.
+
+Passwords are hashed with scrypt (`api/src/auth/passwords.ts`); nothing is stored or logged in clear. Signing
+in returns a random token, and the database keeps only its SHA-256 hash in `sessions`, so logging out really
+revokes access and a password change signs out every other device.
+
+The first admin is created on boot from `ADMIN_EMAIL` and `ADMIN_PASSWORD`, and only while no admin exists.
+With either variable missing, or a password shorter than 10 characters, the API logs a warning and creates
+nothing; it never invents a default password.
+
 ## Database
 
 `001_init.sql` creates `menu_items`, `orders` and `order_items`. `002_menu.sql` adds `menu_categories` and

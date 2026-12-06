@@ -21,6 +21,12 @@ services:
         sync: false
       - key: CORS_ORIGINS
         sync: false
+      # Used once, on the first boot, to create the first admin account. Set both
+      # or neither; with neither, no account is created and nothing breaks.
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
 
   - type: web
     name: makani-web

@@ -6,11 +6,11 @@ describe('runMigrations', () => {
   it('applies the schema once and does nothing on the next run', async () => {
     const pool = createEmptyPool();
 
-    await expect(runMigrations(pool)).resolves.toEqual(['001_init.sql', '002_menu.sql']);
+    await expect(runMigrations(pool)).resolves.toEqual(['001_init.sql', '002_menu.sql', '003_users.sql']);
     await expect(runMigrations(pool)).resolves.toEqual([]);
 
     const { rows } = await pool.query<{ name: string }>('SELECT name FROM schema_migrations ORDER BY name');
-    expect(rows.map((row) => row.name)).toEqual(['001_init.sql', '002_menu.sql']);
+    expect(rows.map((row) => row.name)).toEqual(['001_init.sql', '002_menu.sql', '003_users.sql']);
 
     await pool.end();
   });
@@ -30,6 +30,8 @@ describe('runMigrations', () => {
         'order_items',
         'orders',
         'schema_migrations',
+        'sessions',
+        'users',
       ]),
     );
 

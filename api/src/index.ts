@@ -1,4 +1,5 @@
 import { closePool, getPool } from './db.js';
+import { ensureAdminFromEnv } from './auth/bootstrap.js';
 import { runMigrations } from './migrations.js';
 import { startServer } from './server.js';
 
@@ -11,6 +12,9 @@ async function main(): Promise<void> {
 
   const applied = await runMigrations(pool);
   console.log(applied.length ? `[boot] applied migrations: ${applied.join(', ')}` : '[boot] migrations up to date');
+
+  const admin = await ensureAdminFromEnv(pool);
+  if (admin === 'created') console.log('[boot] first admin account created');
 
   startServer();
 }
