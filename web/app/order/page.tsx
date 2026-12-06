@@ -85,7 +85,7 @@ export default async function OrderPage() {
           <div className="my-10 rounded-2xl border border-line bg-surface p-6">
             <p className="text-lg font-black text-fg">المنيو مش متاح دلوقتي، فمش قادرين نسجل طلبات.</p>
             <p className="mt-2 text-sm text-muted">
-              جرّب بعد شوية، أو اتصل بينا على{' '}
+              جرّب بعد شوية، أو اتصل بنا على{' '}
               <a href={`tel:${RESTAURANT.phoneTel}`} className="font-black text-brand-text" dir="ltr">
                 {RESTAURANT.phoneDisplay}
               </a>

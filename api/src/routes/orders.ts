@@ -27,7 +27,7 @@ const statusSchema = z.object({
   status: z.enum(['confirmed', 'preparing', 'out_for_delivery', 'delivered', 'cancelled']),
 });
 
-const TOO_MANY_ORDERS = 'وصلنا طلبات كتير من نفس الرقم دلوقتي. جرّب تاني بعد شوية أو اتصل بينا.';
+const TOO_MANY_ORDERS = 'وصلنا طلبات كتير من نفس الرقم دلوقتي. جرّب تاني بعد شوية أو اتصل بنا.';
 
 export function ordersRouter(pool: Pool): Router {
   const router = Router();

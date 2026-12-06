@@ -9,7 +9,7 @@ const NAV_LINKS = [
   { href: '/#menu', label: 'المنيو' },
   { href: '/#picks', label: 'ابدأ من هنا' },
   { href: '/#about', label: 'عن المكان' },
-  { href: '/#contact', label: 'اتصل بينا' },
+  { href: '/#contact', label: 'اتصل بنا' },
 ];
 
 /**
@@ -41,7 +41,7 @@ export async function SiteHeader() {
               {link.label}
             </Link>
           ))}
-          {/* The number sits right after "اتصل بينا" so the two read as one contact area. */}
+          {/* The number sits right after "اتصل بنا" so the two read as one contact area. */}
           <a
             href={`tel:${RESTAURANT.phoneTel}`}
             dir="ltr"

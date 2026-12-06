@@ -43,7 +43,7 @@ export default async function HomePage() {
           <div className="my-12 rounded-2xl border border-line bg-surface p-6">
             <p className="text-lg font-black text-fg">المنيو مش راضي يفتح دلوقتي.</p>
             <p className="mt-2 text-sm leading-relaxed text-muted">
-              جرّب تحدّث الصفحة بعد شوية، أو اتصل بينا على{' '}
+              جرّب تحدّث الصفحة بعد شوية، أو اتصل بنا على{' '}
               <a href={`tel:${RESTAURANT.phoneTel}`} className="font-black text-brand-text" dir="ltr">
                 {RESTAURANT.phoneDisplay}
               </a>{' '}

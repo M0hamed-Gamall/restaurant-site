@@ -29,7 +29,7 @@ export function SiteFooter() {
           </div>
 
           <div id="contact" className="scroll-mt-24">
-            <p className="text-[11px] font-extrabold tracking-[0.3em] text-on-panel/40">اتصل بينا</p>
+            <p className="text-[11px] font-extrabold tracking-[0.3em] text-on-panel/40">اتصل بنا</p>
             <ul className="mt-3 space-y-2.5 text-sm">
               <li>
                 <a href={`tel:${RESTAURANT.phoneTel}`} dir="ltr" className="font-black text-on-panel">

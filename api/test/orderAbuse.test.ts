@@ -43,7 +43,7 @@ describe('rate limiting the public order endpoint', () => {
     const blocked = await request(app).post('/api/orders').send(order('01010121080')).expect(429);
 
     expect(blocked.body.error).toBe('too_many_orders');
-    expect(blocked.body.message).toMatch(/اتصل بينا/);
+    expect(blocked.body.message).toMatch(/اتصل بنا/);
     expect(blocked.headers['retry-after']).toBeTruthy();
   });
 
