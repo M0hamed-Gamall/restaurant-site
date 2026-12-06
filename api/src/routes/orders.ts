@@ -11,7 +11,7 @@ const newOrderSchema = z.object({
   items: z
     .array(
       z.object({
-        menuItemId: z.number().int().positive(),
+        variantId: z.number().int().positive(),
         quantity: z.number().int().min(1).max(20),
       }),
     )

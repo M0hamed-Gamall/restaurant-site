@@ -6,11 +6,11 @@ describe('runMigrations', () => {
   it('applies the schema once and does nothing on the next run', async () => {
     const pool = createEmptyPool();
 
-    await expect(runMigrations(pool)).resolves.toEqual(['001_init.sql']);
+    await expect(runMigrations(pool)).resolves.toEqual(['001_init.sql', '002_menu.sql']);
     await expect(runMigrations(pool)).resolves.toEqual([]);
 
     const { rows } = await pool.query<{ name: string }>('SELECT name FROM schema_migrations ORDER BY name');
-    expect(rows.map((row) => row.name)).toEqual(['001_init.sql']);
+    expect(rows.map((row) => row.name)).toEqual(['001_init.sql', '002_menu.sql']);
 
     await pool.end();
   });
@@ -23,8 +23,30 @@ describe('runMigrations', () => {
       `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' ORDER BY table_name`,
     );
     expect(rows.map((row) => row.table_name)).toEqual(
-      expect.arrayContaining(['menu_items', 'order_items', 'orders', 'schema_migrations']),
+      expect.arrayContaining([
+        'menu_categories',
+        'menu_item_variants',
+        'menu_items',
+        'order_items',
+        'orders',
+        'schema_migrations',
+      ]),
     );
+
+    await pool.end();
+  });
+
+  it('gives every item in the menu at least one price', async () => {
+    const pool = createEmptyPool();
+    await runMigrations(pool);
+
+    const { rows } = await pool.query<{ name: string }>(
+      `SELECT i.name
+         FROM menu_items i
+         LEFT JOIN menu_item_variants v ON v.menu_item_id = i.id
+        WHERE v.id IS NULL`,
+    );
+    expect(rows.map((row) => row.name)).toEqual([]);
 
     await pool.end();
   });

@@ -3,9 +3,9 @@
 The site for Makani Restaurant (مكاني, "ملوك الطعام الأصلي"): the menu and delivery orders,
 cash on delivery.
 
-The menu seeded so far is the first slice of the printed menu: sandwiches, appetizers and drinks.
-Everything else on the menu is left for later, because it is priced in two columns (sandwich vs meal,
-quarter vs half kilo, pizza sizes) and one price per item is all the schema carries today.
+The menu is the full printed one: trays, appetizers, grilled meat by weight, rice meals, sandwiches,
+pizza, beef and chicken burgers, strips, crepes and drinks. Most dishes are sold in more than one size
+(quarter/half/kilo, S/M/L, single/double patty), so a price belongs to a variant of an item.
 
 ## How it is split
 
@@ -28,7 +28,7 @@ Payment is cash on delivery, so there is no payment provider anywhere in the cod
 .
 ├── api/
 │   ├── db/migrations/001_init.sql   # the schema
-│   ├── db/seed.sql                  # placeholder menu
+│   ├── db/migrations/002_menu.sql   # categories, sizes, and the printed menu itself
 │   ├── src/app.ts                   # builds the Express app (the pool is injected)
 │   ├── src/server.ts                # starts it
 │   ├── src/migrate.ts               # applies db/migrations/*.sql in order
@@ -39,7 +39,7 @@ Payment is cash on delivery, so there is no payment provider anywhere in the cod
 │   ├── app/page.tsx                 # home page: the menu, fetched from the API
 │   ├── app/order/page.tsx           # order page
 │   ├── app/api/orders/route.ts      # forwards an order to the API
-│   ├── components/                  # menu section, order form
+│   ├── components/                  # hero, category strip, menu rows, order form
 │   └── lib/                         # API client, types, price formatting
 ├── .github/workflows/api.yml        # CI/CD for api/
 ├── .github/workflows/web.yml        # CI/CD for web/
@@ -56,8 +56,8 @@ docker compose up --build     # first start takes a couple of minutes
 - Site: http://localhost:3000
 - API: http://localhost:4000/api/menu and http://localhost:4000/health
 
-On every start the API brings the schema up to date, inserts the starting menu if the menu table is empty,
-and then listens. All three steps are safe to repeat, so a redeploy never duplicates rows.
+On every start the API brings the schema up to date and then listens. The menu ships inside the
+migrations, so a fresh database has the whole menu as soon as the schema is in.
 
 Useful commands:
 
@@ -77,7 +77,6 @@ cd api
 npm install
 cp ../.env.example .env        # DATABASE_URL must point at your Postgres
 npm run db:migrate
-npm run db:seed
 npm run dev                    # http://localhost:4000
 
 # Web, in a second terminal
@@ -106,7 +105,7 @@ migration file, so `npm test` works on a fresh clone.
 | Method | Path | What it does |
 | --- | --- | --- |
 | `GET` | `/health` | `{ status: "ok", database: "up" }`, or 503 if the database is unreachable |
-| `GET` | `/api/menu` | `{ items: [...] }` — available items only, prices in EGP |
+| `GET` | `/api/menu` | `{ categories: [...] }` — categories in menu order, each with its items and a price per variant |
 | `POST` | `/api/orders` | Creates a delivery order, returns 201 with the order |
 
 Order body:
@@ -117,29 +116,31 @@ Order body:
   "phone": "01022004504",
   "address": "شارع الجيش، دكرنس",
   "notes": "من غير شطة",
-  "items": [{ "menuItemId": 1, "quantity": 2 }]
+  "items": [{ "variantId": 1, "quantity": 2 }]
 }
 ```
 
-Prices are never taken from the request. The API reads each item's price from the database, inside a
-transaction, and calculates the total itself.
+Prices are never taken from the request. The API reads the price of each chosen variant from the database,
+inside a transaction, and calculates the total itself. `variantId` is the id from `GET /api/menu`.
 
 ## Database
 
-`api/db/migrations/001_init.sql` creates three tables: `menu_items`, `orders` and `order_items`.
+`001_init.sql` creates `menu_items`, `orders` and `order_items`. `002_menu.sql` adds `menu_categories` and
+`menu_item_variants`, moves the price onto the variant, and inserts the printed menu.
+
 `api/src/migrations.ts` applies every `.sql` file in that folder once, in filename order, and records it in
-`schema_migrations`. To change the schema, add `002_something.sql`; never edit a migration that already ran
+`schema_migrations`. To change the schema, add `003_something.sql`; never edit a migration that already ran
 in production.
 
-Boot order lives in `api/src/index.ts`: migrations, then the seed if `menu_items` is empty, then the server.
-`npm run db:migrate` and `npm run db:seed` run those two steps by hand; both are safe to run again.
+Boot order lives in `api/src/index.ts`: migrations, then the server. `npm run db:migrate` runs them by hand
+and is safe to run again.
 
 ## CI/CD
 
 Two workflows, one per service. Each is filtered by path, so a change in `web/` never rebuilds the API.
 
 **On a pull request:** install, typecheck, build, run the tests. The API job also starts a throwaway
-Postgres service container and runs the real migrations and seed against it, so a broken migration fails
+Postgres service container and runs the real migrations against it, so a broken migration fails
 the PR instead of production. Then a Docker build check: the image is built but not pushed, so a broken
 Dockerfile fails the PR too. Nothing deploys from a pull request.
 
@@ -178,8 +179,7 @@ Two free Render web services (Docker, built from this repo) and one free Neon Po
    `https://makani-api.onrender.com` and `https://makani-web.onrender.com`.
 5. On `makani-api` -> Environment: set `CORS_ORIGINS` to the web URL. On `makani-web` -> Environment: set
    `API_URL` to the API URL. Saving redeploys the service.
-6. Nothing to seed by hand: the API inserts the starting menu on its first boot, and skips it on every
-   deploy after that because the table is no longer empty.
+6. Nothing to seed by hand: the menu is part of the migrations, so the first boot inserts it.
 
 **Wire the deploys to Actions**
 
@@ -190,9 +190,10 @@ Two free Render web services (Docker, built from this repo) and one free Neon Po
 From then on: merge to `main` -> tests pass -> Render redeploys. Nothing else to click.
 
 Free-plan facts worth knowing: a free service sleeps after about 15 minutes idle, so the first visit
-afterwards takes 30-60 seconds to wake. The web app retries the menu request twice (0.8s, then 2s) before it
-gives up, so a cold API usually answers in time; if it does not, the page shows "المنيو مش متاح دلوقتي" and a
-refresh fixes it. Free Neon databases also suspend when idle and wake on the next connection.
+afterwards takes 30-60 seconds to wake. The web app retries the menu request three times (0.8s, then 2s)
+before it gives up, so a cold API usually answers in time; if it does not, the page shows
+"المنيو مش متاح دلوقتي" and a refresh fixes it. Free Neon databases also suspend when idle and wake on the
+next connection.
 
 ### Environment variables on Render
 
@@ -214,15 +215,13 @@ refresh fixes it. Free Neon databases also suspend when idle and wake on the nex
 
 ## Menu coverage
 
-Seeded in `api/db/seed.sql`: `سندوتشات` (7 items), `المقبلات` (11), `المشروبات` (3). Prices come from the
-printed menu.
+The whole printed menu is in `api/db/migrations/002_menu.sql`: 11 categories, 94 items, 154 prices. Items the
+menu marks as new carry `is_new`, which the site shows as a "جديد" badge. `api/test/menuContent.test.ts`
+checks the counts and a sample of prices, so a typo in that file fails CI.
 
 Still to add, in the order they are worth doing:
 
-- The two-price categories: burgers (sandwich vs meal), grilled by weight (quarter vs half kilo), pizzas
-  (S/M/L), crepes and trays. These need a variant model (`menu_item_variants` with a name and a price) before
-  they can go in.
-- Opening hours and the delivery zone, once the restaurant confirms them.
-- Photos.
+- Photos of the dishes.
+- The delivery zone and any delivery fee, once the restaurant decides them.
 - An admin screen for incoming orders. Orders land in the `orders` table today, and the restaurant has no way
   to see them, so that is the next real piece of work.

@@ -1,20 +1,16 @@
 import { closePool, getPool } from './db.js';
 import { runMigrations } from './migrations.js';
-import { seedMenuIfEmpty } from './seed.js';
 import { startServer } from './server.js';
 
 /**
- * Boot order: bring the schema up to date, insert the starting menu if the table
- * is empty, then listen. All three steps are safe to repeat on every deploy.
+ * Boot order: bring the schema up to date, then listen. The menu itself ships as a
+ * migration, so a fresh database has the full menu as soon as the schema is in.
  */
 async function main(): Promise<void> {
   const pool = getPool();
 
   const applied = await runMigrations(pool);
   console.log(applied.length ? `[boot] applied migrations: ${applied.join(', ')}` : '[boot] migrations up to date');
-
-  const seeded = await seedMenuIfEmpty(pool);
-  console.log(seeded ? '[boot] starting menu inserted' : '[boot] menu already has items, seed skipped');
 
   startServer();
 }

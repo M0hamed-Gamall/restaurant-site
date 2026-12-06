@@ -6,12 +6,14 @@ export type NewOrderInput = {
   phone: string;
   address: string;
   notes?: string;
-  items: { menuItemId: number; quantity: number }[];
+  items: { variantId: number; quantity: number }[];
 };
 
 export type OrderLine = {
+  variantId: number;
   menuItemId: number;
   name: string;
+  variantLabel: string;
   quantity: number;
   unitPriceEgp: number;
   lineTotalEgp: number;
@@ -25,7 +27,14 @@ export type Order = {
   items: OrderLine[];
 };
 
-type MenuRow = { id: number; name: string; price_egp: string; is_available: boolean };
+type VariantRow = {
+  variant_id: number;
+  label: string;
+  price_egp: string;
+  item_id: number;
+  name: string;
+  is_available: boolean;
+};
 
 /**
  * Creates an order and its lines in one transaction.
@@ -37,26 +46,31 @@ export async function createOrder(pool: Pool, input: NewOrderInput): Promise<Ord
   try {
     await client.query('BEGIN');
 
-    const ids = input.items.map((item) => item.menuItemId);
+    const ids = input.items.map((item) => item.variantId);
     const placeholders = ids.map((_, index) => `$${index + 1}`).join(', ');
-    const { rows: menuRows } = await client.query<MenuRow>(
-      `SELECT id, name, price_egp, is_available FROM menu_items WHERE id IN (${placeholders})`,
+    const { rows: variantRows } = await client.query<VariantRow>(
+      `SELECT v.id AS variant_id, v.label, v.price_egp, i.id AS item_id, i.name, i.is_available
+         FROM menu_item_variants v
+         JOIN menu_items i ON i.id = v.menu_item_id
+        WHERE v.id IN (${placeholders})`,
       ids,
     );
-    const menuById = new Map(menuRows.map((row) => [row.id, row]));
+    const variantById = new Map(variantRows.map((row) => [row.variant_id, row]));
 
     const lines: OrderLine[] = input.items.map((item) => {
-      const menuItem = menuById.get(item.menuItemId);
-      if (!menuItem) {
-        throw new HttpError(400, `Menu item ${item.menuItemId} does not exist`, 'unknown_menu_item');
+      const variant = variantById.get(item.variantId);
+      if (!variant) {
+        throw new HttpError(400, `Menu item ${item.variantId} does not exist`, 'unknown_menu_item');
       }
-      if (!menuItem.is_available) {
-        throw new HttpError(400, `Menu item ${item.menuItemId} is not available`, 'menu_item_unavailable');
+      if (!variant.is_available) {
+        throw new HttpError(400, `Menu item ${item.variantId} is not available`, 'menu_item_unavailable');
       }
-      const unitPriceEgp = Number(menuItem.price_egp);
+      const unitPriceEgp = Number(variant.price_egp);
       return {
-        menuItemId: menuItem.id,
-        name: menuItem.name,
+        variantId: variant.variant_id,
+        menuItemId: variant.item_id,
+        name: variant.name,
+        variantLabel: variant.label,
         quantity: item.quantity,
         unitPriceEgp,
         lineTotalEgp: unitPriceEgp * item.quantity,
@@ -75,9 +89,9 @@ export async function createOrder(pool: Pool, input: NewOrderInput): Promise<Ord
 
     for (const line of lines) {
       await client.query(
-        `INSERT INTO order_items (order_id, menu_item_id, quantity, unit_price_egp)
-         VALUES ($1, $2, $3, $4)`,
-        [order.id, line.menuItemId, line.quantity, line.unitPriceEgp],
+        `INSERT INTO order_items (order_id, menu_item_id, menu_item_variant_id, variant_label, quantity, unit_price_egp)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [order.id, line.menuItemId, line.variantId, line.variantLabel, line.quantity, line.unitPriceEgp],
       );
     }
 

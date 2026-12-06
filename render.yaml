@@ -11,7 +11,7 @@ services:
     region: frankfurt
     rootDir: api
     dockerfilePath: ./Dockerfile
-    # The image boots through dist/index.js: migrations, seed if the menu is empty, then listen.
+    # The image boots through dist/index.js: migrations, then listen. The menu ships as a migration.
     healthCheckPath: /health
     autoDeployTrigger: 'off'
     envVars:

@@ -6,8 +6,8 @@ export function menuRouter(pool: Pool): Router {
   const router = Router();
 
   router.get('/', async (_req, res) => {
-    const items = await listMenu(pool);
-    res.json({ items });
+    const categories = await listMenu(pool);
+    res.json({ categories });
   });
 
   return router;
