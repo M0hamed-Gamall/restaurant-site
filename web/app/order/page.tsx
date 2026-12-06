@@ -2,12 +2,15 @@ import Link from 'next/link';
 import { OrderForm } from '@/components/order-form';
 import { SiteFooter } from '@/components/site-footer';
 import { fetchMenu } from '@/lib/api';
+import { customerUser } from '@/lib/customer-session';
 import { OPENING_HOURS, RESTAURANT } from '@/lib/restaurant';
 import type { MenuCategory } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
 export default async function OrderPage() {
+  const customer = await customerUser();
+
   let categories: MenuCategory[] = [];
   try {
     categories = await fetchMenu();
@@ -27,6 +30,17 @@ export default async function OrderPage() {
             اختار الأصناف، اكتب بياناتك، وإحنا نتصل بك للتأكيد. الدفع كاش عند التسليم.
           </p>
           <p className="mt-1 text-sm text-white/60">بنستقبل الطلبات {OPENING_HOURS}.</p>
+          <p className="mt-3 text-xs font-bold">
+            {customer ? (
+              <Link href="/account/orders" className="text-sun">
+                طلباتي على حسابي
+              </Link>
+            ) : (
+              <Link href="/account/login" className="text-sun">
+                عندك حساب؟ ادخل تشوف طلباتك
+              </Link>
+            )}
+          </p>
         </div>
       </header>
 
@@ -43,7 +57,7 @@ export default async function OrderPage() {
             </p>
           </div>
         ) : (
-          <OrderForm categories={categories} />
+          <OrderForm categories={categories} accountPhone={customer?.phone ?? null} />
         )}
       </main>
 

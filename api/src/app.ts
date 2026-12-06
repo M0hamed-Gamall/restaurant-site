@@ -5,6 +5,7 @@ import type { Pool } from 'pg';
 import { config } from './config.js';
 import { errorHandler, notFoundHandler } from './middleware/errors.js';
 import { authRouter } from './routes/auth.js';
+import { customerRouter } from './routes/customer.js';
 import { healthRouter } from './routes/health.js';
 import { menuRouter } from './routes/menu.js';
 import { ordersRouter } from './routes/orders.js';
@@ -25,6 +26,7 @@ export function createApp({ pool }: { pool: Pool }) {
 
   app.use('/health', healthRouter(pool));
   app.use('/api/auth', authRouter(pool));
+  app.use('/api/customer', customerRouter(pool));
   app.use('/api/menu', menuRouter(pool));
   app.use('/api/orders', ordersRouter(pool));
 

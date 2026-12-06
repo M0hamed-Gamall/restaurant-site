@@ -2,7 +2,8 @@ import type { Pool } from 'pg';
 
 export type User = {
   id: number;
-  email: string;
+  email: string | null;
+  phone: string | null;
   role: string;
   isActive: boolean;
 };
@@ -11,14 +12,23 @@ export type UserWithPassword = User & { passwordHash: string };
 
 type UserRow = {
   id: number;
-  email: string;
+  email: string | null;
+  phone_digits: string | null;
   role: string;
   is_active: boolean;
   password_hash: string;
 };
 
+const USER_COLUMNS = 'id, email, phone_digits, role, is_active, password_hash';
+
 function toUser(row: UserRow): User {
-  return { id: row.id, email: row.email, role: row.role, isActive: row.is_active };
+  return {
+    id: row.id,
+    email: row.email,
+    phone: row.phone_digits,
+    role: row.role,
+    isActive: row.is_active,
+  };
 }
 
 export function normalizeEmail(email: string): string {
@@ -26,20 +36,33 @@ export function normalizeEmail(email: string): string {
 }
 
 export async function findUserByEmail(pool: Pool, email: string): Promise<UserWithPassword | null> {
-  const { rows } = await pool.query<UserRow>(
-    'SELECT id, email, role, is_active, password_hash FROM users WHERE email = $1',
-    [normalizeEmail(email)],
-  );
+  const { rows } = await pool.query<UserRow>(`SELECT ${USER_COLUMNS} FROM users WHERE email = $1`, [
+    normalizeEmail(email),
+  ]);
+
+  const row = rows[0];
+  return row ? { ...toUser(row), passwordHash: row.password_hash } : null;
+}
+
+/** Customers sign in with a phone number, so this is their lookup key. */
+export async function findUserByPhone(pool: Pool, phoneDigits: string): Promise<UserWithPassword | null> {
+  const { rows } = await pool.query<UserRow>(`SELECT ${USER_COLUMNS} FROM users WHERE phone_digits = $1`, [
+    phoneDigits,
+  ]);
+
+  const row = rows[0];
+  return row ? { ...toUser(row), passwordHash: row.password_hash } : null;
+}
+
+export async function findUserWithPassword(pool: Pool, id: number): Promise<UserWithPassword | null> {
+  const { rows } = await pool.query<UserRow>(`SELECT ${USER_COLUMNS} FROM users WHERE id = $1`, [id]);
 
   const row = rows[0];
   return row ? { ...toUser(row), passwordHash: row.password_hash } : null;
 }
 
 export async function findUserById(pool: Pool, id: number): Promise<User | null> {
-  const { rows } = await pool.query<UserRow>(
-    'SELECT id, email, role, is_active, password_hash FROM users WHERE id = $1',
-    [id],
-  );
+  const { rows } = await pool.query<UserRow>(`SELECT ${USER_COLUMNS} FROM users WHERE id = $1`, [id]);
 
   const row = rows[0];
   return row ? toUser(row) : null;
@@ -60,8 +83,22 @@ export async function createUser(
   const { rows } = await pool.query<UserRow>(
     `INSERT INTO users (email, password_hash, role)
      VALUES ($1, $2, $3)
-     RETURNING id, email, role, is_active, password_hash`,
+     RETURNING ${USER_COLUMNS}`,
     [normalizeEmail(input.email), input.passwordHash, input.role],
+  );
+
+  return toUser(rows[0]);
+}
+
+export async function createCustomer(
+  pool: Pool,
+  input: { phoneDigits: string; passwordHash: string },
+): Promise<User> {
+  const { rows } = await pool.query<UserRow>(
+    `INSERT INTO users (phone_digits, password_hash, role)
+     VALUES ($1, $2, 'customer')
+     RETURNING ${USER_COLUMNS}`,
+    [input.phoneDigits, input.passwordHash],
   );
 
   return toUser(rows[0]);

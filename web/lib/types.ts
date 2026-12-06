@@ -49,6 +49,8 @@ export type StaffOrder = Order & {
 
 export type SessionUser = {
   id: number;
-  email: string;
+  /** Staff sign in with an email, customers with a phone number. */
+  email: string | null;
+  phone: string | null;
   role: string;
 };

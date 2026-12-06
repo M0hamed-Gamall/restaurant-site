@@ -5,7 +5,7 @@ import { hashPassword, verifyPassword } from '../auth/passwords.js';
 import { checkRateLimit } from '../auth/rateLimit.js';
 import { createSession, deleteOtherSessions, deleteSession } from '../auth/sessions.js';
 import { bearerToken, currentUser, requireAuth } from '../middleware/auth.js';
-import { findUserByEmail, updatePasswordHash } from '../repositories/userRepository.js';
+import { findUserByEmail, findUserWithPassword, updatePasswordHash } from '../repositories/userRepository.js';
 
 const loginSchema = z.object({
   email: z.string().trim().min(3).max(200),
@@ -72,7 +72,7 @@ export function authRouter(pool: Pool): Router {
     }
 
     const user = currentUser(res);
-    const stored = await findUserByEmail(pool, user.email);
+    const stored = await findUserWithPassword(pool, user.id);
     if (!stored || !(await verifyPassword(parsed.data.currentPassword, stored.passwordHash))) {
       res.status(403).json({ error: 'wrong_password' });
       return;

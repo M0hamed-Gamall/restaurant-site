@@ -1,7 +1,8 @@
 import { Router } from 'express';
 import type { Pool } from 'pg';
 import { z } from 'zod';
-import { requireAuth, requirePermission } from '../middleware/auth.js';
+import { bearerToken, requireAuth, requirePermission } from '../middleware/auth.js';
+import { findSessionUser } from '../auth/sessions.js';
 import { checkOrderRateLimit, findFlagReason } from '../orders/abuse.js';
 import { createOrder, listOrders, updateOrderStatus } from '../repositories/orderRepository.js';
 
@@ -51,8 +52,14 @@ export function ordersRouter(pool: Pool): Router {
       return;
     }
 
+    // A signed-in customer's order is linked to their account; a guest order stays
+    // unlinked even when the phone number matches an account.
+    const token = bearerToken(req);
+    const signedIn = token ? await findSessionUser(pool, token) : null;
+    const userId = signedIn?.role === 'customer' ? signedIn.id : null;
+
     const flagReason = await findFlagReason(pool, parsed.data);
-    const order = await createOrder(pool, { ...parsed.data, flagReason });
+    const order = await createOrder(pool, { ...parsed.data, flagReason, userId });
     res.status(201).json({ order });
   });
 

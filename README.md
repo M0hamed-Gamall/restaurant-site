@@ -106,7 +106,12 @@ migration file, so `npm test` works on a fresh clone.
 | --- | --- | --- |
 | `GET` | `/health` | `{ status: "ok", database: "up" }`, or 503 if the database is unreachable |
 | `GET` | `/api/menu` | `{ categories: [...] }` — categories in menu order, each with its items and a price per variant |
-| `POST` | `/api/orders` | Creates a delivery order, returns 201 with the order |
+| `POST` | `/api/orders` | Creates a delivery order, returns 201 with the order. A customer session links it to that account |
+| `POST` | `/api/customer/register` | Creates a customer account from a phone number and password, returns a session token |
+| `POST` | `/api/customer/login` | Signs a customer in, returns a session token |
+| `POST` | `/api/customer/logout` | Revokes the session behind the token |
+| `GET` | `/api/customer/me` | The signed-in customer |
+| `GET` | `/api/customer/orders` | Only the orders placed while signed in to that account |
 
 Order body:
 
@@ -125,10 +130,18 @@ inside a transaction, and calculates the total itself. `variantId` is the id fro
 
 ## Accounts
 
-Customers never sign in: ordering is guest checkout, on purpose. Staff have real accounts in `users`, with
-one of two roles. `admin` can read orders, move their status and manage the menu; `staff` can read orders and
-move their status. What a role may do lives in `api/src/auth/permissions.ts`, so adding a third role is one
-entry there and one migration line for the `CHECK` constraint.
+Ordering stays guest checkout by default: a customer can order without any account, and most will. Customers
+may also make one, signing in with a phone number and a password, to see the orders they placed while signed
+in. That account is additive; it never gates ordering.
+
+Staff accounts live in `users` with one of three roles. `admin` can read orders, move their status and manage
+the menu; `staff` can read orders and move their status; `customer` can only read their own orders. What a
+role may do lives in `api/src/auth/permissions.ts`, so adding another role is one entry there and one
+migration line for the `CHECK` constraint.
+
+An order carries a nullable `user_id`, filled only when the customer was signed in as they ordered. Customer
+history is read by that id and never by phone number: without OTP verification a phone number proves nothing
+about who is asking, and matching on it would hand a stranger another customer's address.
 
 Passwords are hashed with scrypt (`api/src/auth/passwords.ts`); nothing is stored or logged in clear. Signing
 in returns a random token, and the database keeps only its SHA-256 hash in `sessions`, so logging out really
@@ -141,7 +154,10 @@ nothing; it never invents a default password.
 ## Database
 
 `001_init.sql` creates `menu_items`, `orders` and `order_items`. `002_menu.sql` adds `menu_categories` and
-`menu_item_variants`, moves the price onto the variant, and inserts the printed menu.
+`menu_item_variants`, moves the price onto the variant, and inserts the printed menu. `003_users.sql` adds
+staff accounts and sessions, `004_order_abuse.sql` adds the phone digits and the flag the staff board shows,
+and `005_customer_accounts.sql` widens the roles, lets an account hold a phone instead of an email, and links
+an order to the account that placed it.
 
 `api/src/migrations.ts` applies every `.sql` file in that folder once, in filename order, and records it in
 `schema_migrations`. To change the schema, add `003_something.sql`; never edit a migration that already ran

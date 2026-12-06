@@ -9,6 +9,8 @@ export type NewOrderInput = {
   notes?: string;
   items: { variantId: number; quantity: number }[];
   flagReason?: string | null;
+  /** The customer account that placed it, or null for a guest order. */
+  userId?: number | null;
 };
 
 export type OrderLine = {
@@ -100,8 +102,8 @@ export async function createOrder(pool: Pool, input: NewOrderInput): Promise<Ord
     const totalEgp = lines.reduce((sum, line) => sum + line.lineTotalEgp, 0);
 
     const { rows: orderRows } = await client.query<{ id: number; status: string; created_at: Date }>(
-      `INSERT INTO orders (customer_name, phone, phone_digits, address, notes, total_egp, flag_reason)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `INSERT INTO orders (customer_name, phone, phone_digits, address, notes, total_egp, flag_reason, user_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING id, status, created_at`,
       [
         input.customerName,
@@ -111,6 +113,7 @@ export async function createOrder(pool: Pool, input: NewOrderInput): Promise<Ord
         input.notes ?? null,
         totalEgp,
         input.flagReason ?? null,
+        input.userId ?? null,
       ],
     );
     const order = orderRows[0];
@@ -232,6 +235,20 @@ export async function listOrders(
   const { rows } = await pool.query<StaffOrderRow>(
     `SELECT ${STAFF_ORDER_COLUMNS} FROM orders ${where} ORDER BY id DESC LIMIT $${values.length}`,
     values,
+  );
+
+  return withLines(pool, rows);
+}
+
+/**
+ * A customer's own orders, newest first. Read by user id, never by phone number:
+ * without OTP verification a phone number says nothing about who is asking.
+ */
+export async function listOrdersForUser(pool: Pool, userId: number, limit = 50): Promise<StaffOrder[]> {
+  const bounded = Math.min(Math.max(limit, 1), 100);
+  const { rows } = await pool.query<StaffOrderRow>(
+    `SELECT ${STAFF_ORDER_COLUMNS} FROM orders WHERE user_id = $1 ORDER BY id DESC LIMIT $2`,
+    [userId, bounded],
   );
 
   return withLines(pool, rows);
