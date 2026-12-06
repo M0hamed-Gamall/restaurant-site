@@ -68,8 +68,9 @@ describe('the menu from the printed pages', () => {
     expect(await priceOf('grills', 'كفتة', 'ربع')).toBe(210);
     expect(await priceOf('grills', 'فراخ مشوية', 'فرخة كاملة')).toBe(300);
     expect(await priceOf('pizza', 'مارجريتا', 'S')).toBe(120);
-    expect(await priceOf('pizza', 'رانش بيف', 'L')).toBe(370);
-    expect(await priceOf('pizza', 'جمبري', 'L')).toBe(250);
+    expect(await priceOf('pizza', 'جمبري', 'S')).toBe(270);
+    expect(await priceOf('pizza', 'جمبري', 'M')).toBe(370);
+    expect(await priceOf('pizza', 'جمبري', 'L')).toBe(520);
     expect(await priceOf('pizza', 'حشو اطراف ميكس جبن', 'L')).toBe(50);
     expect(await priceOf('beef-burger', 'كلاسيك بيف', '٤٠٠ جرام')).toBe(200);
     expect(await priceOf('chicken-burger', 'سويت شيلي تشيكن', '٢ قطع فليه')).toBe(230);

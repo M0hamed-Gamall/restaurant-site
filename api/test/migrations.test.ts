@@ -15,6 +15,7 @@ describe('runMigrations', () => {
       '006_customer_name.sql',
       '007_order_confirmed_at.sql',
       '008_menu_matches_the_printed_pages.sql',
+      '009_hide_pizzas_not_on_the_page.sql',
     ]);
     await expect(runMigrations(pool)).resolves.toEqual([]);
 
@@ -28,6 +29,7 @@ describe('runMigrations', () => {
       '006_customer_name.sql',
       '007_order_confirmed_at.sql',
       '008_menu_matches_the_printed_pages.sql',
+      '009_hide_pizzas_not_on_the_page.sql',
     ]);
 
     await pool.end();
