@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { LogoutButton } from '@/components/logout-button';
 import { OrdersBoard } from '@/components/orders-board';
+import { ordersOpenLabel } from '@/lib/format';
 import { fetchStaffOrders, sessionToken, sessionUser } from '@/lib/session';
 import type { StaffOrder } from '@/lib/types';
 
@@ -39,7 +40,7 @@ export default async function StaffPage() {
           </div>
 
           <p className="mt-3 text-sm text-white/80">
-            {orders.length === 0 ? 'مفيش طلبات لسه.' : `${open} طلب شغّال من ${orders.length}.`}
+            {orders.length === 0 ? 'مفيش طلبات لسه.' : ordersOpenLabel(open, orders.length)}
           </p>
         </div>
       </header>
