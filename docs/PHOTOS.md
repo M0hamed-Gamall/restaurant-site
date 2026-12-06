@@ -47,18 +47,18 @@ listed below, and each row is one dish.
 
 | File | Dish | What it shows | Source page | Licence | Taken |
 | --- | --- | --- | --- | --- | --- |
-| `mozzarella-sticks.jpg` | موتزاريلا ستيكس ٤ قطع | see source page |  | CC0 1.0 (public domain) | 2026-12-06 |
-| `coleslaw.jpg` | كلو سلو (سلطه) | see source page |  | CC0 1.0 (public domain) | 2026-12-06 |
+| `mozzarella-sticks.jpg` | موتزاريلا ستيكس ٤ قطع | see source page |  | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
+| `coleslaw.jpg` | كلو سلو (سلطه) | see source page |  | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
 | `d29.jpg` | ريزو | close up of deep fried food with sauce in the middle | https://www.pexels.com/photo/close-up-of-deep-fried-food-with-sauce-in-the-middle-8066270/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `d30.jpg` | أرز بسمتي سادة | a plastic plate on a green mat with colorful basmati rice topped with fish curry and green vegetables. | https://wordpress.org/photos/photo/96068afd12/ | CC0 1.0 (public domain) | 2026-12-06 |
+| `d30.jpg` | أرز بسمتي سادة | a plastic plate on a green mat with colorful basmati rice topped with fish curry and green vegetables. | https://wordpress.org/photos/photo/96068afd12/ | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
 | `d31.jpg` | سببيشيال فرايز | a plate of food with onion rings and fries | https://www.pexels.com/photo/a-plate-of-food-with-onion-rings-and-fries-27666447/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d32.jpg` | تكساس فرايز | crispy french fries on white plate | https://www.pexels.com/photo/crispy-french-fries-on-white-plate-32986485/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d33.jpg` | ستريس فرايز | close up of crispy golden french fries | https://www.pexels.com/photo/close-up-of-crispy-golden-french-fries-39059532/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d34.jpg` | فرايز تشيز | assorted fried snacks with sauces | https://www.pexels.com/photo/assorted-fried-snacks-with-sauces-34554505/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d35.jpg` | فريسكاس | crispy fried wrapped food with a chili dip | https://www.pexels.com/photo/crispy-fried-wrapped-food-with-a-chili-dip-12758949/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d36.jpg` | فرايز هالبينو | crispy french fries with dipping sauces | https://www.pexels.com/photo/crispy-french-fries-with-dipping-sauces-37924772/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `loaded-fries.jpg` | فرايز تشيلي | see source page |  | CC0 1.0 (public domain) | 2026-12-06 |
-| `fries.jpg` | فرايز | see source page |  | CC0 1.0 (public domain) | 2026-12-06 |
+| `loaded-fries.jpg` | فرايز تشيلي | see source page |  | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
+| `fries.jpg` | فرايز | see source page |  | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
 | `d79.jpg` | الروقان | cheeseburger and fries | https://www.pexels.com/photo/cheeseburger-and-fries-12031043/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d80.jpg` | بيج تيستي | a beef burger with fries scattered on the side | https://www.pexels.com/photo/a-beef-burger-with-fries-scattered-on-the-side-10914838/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d81.jpg` | تشيز بيف | close up of a gourmet double cheeseburger | https://www.pexels.com/photo/close-up-of-a-gourmet-double-cheeseburger-34407492/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
@@ -73,30 +73,30 @@ listed below, and each row is one dish.
 | `d90.jpg` | رانش تشيكن | burger and fries on white plate | https://www.pexels.com/photo/burger-and-fries-on-white-plate-2271101/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d91.jpg` | مايتي زنجر | burger with cheese and lettuce | https://www.pexels.com/photo/burger-with-cheese-and-lettuce-12419179/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d92.jpg` | كلاسيك تشيكن | burger with lettuce and cheese on a white plate | https://www.pexels.com/photo/burger-with-lettuce-and-cheese-on-a-white-plate-3738730/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `d96.jpg` | تشيكن شيدر | a top-down view of a rectangular platter filled with chicken shawarma, french fries, and two small white bowls containing dipping sauces, possibly garlic sauce and a chili sauce. | https://wordpress.org/photos/photo/7606896716/ | CC0 1.0 (public domain) | 2026-12-06 |
-| `d97.jpg` | كريب الحراق | a crispy uttapam (a type of dosa, commonly known as a south indian savory pancake or an indian vegetable pancake) topped with chopped onions, green chili, and herbs is served on a turquoise plate. the golden-brown surface and colorful toppings create an inviting close-up food photograph. captured in palazhi, kozhikode, kerala. | https://wordpress.org/photos/photo/8386a82d21/ | CC0 1.0 (public domain) | 2026-12-06 |
-| `d99.jpg` | كوردن بلو | 20240820 ai presidente bernardo arevalo visita emprendimiento de quesadillas arrieta asuncion mita jutiapa 007 | https://www.flickr.com/photos/75626679@N07/53936528028 | CC0 1.0 (public domain) | 2026-12-06 |
-| `d100.jpg` | هوت دوج | chicken quesadilla | https://www.flickr.com/photos/7633518@N08/54276816730 | CC0 1.0 (public domain) | 2026-12-06 |
-| `savory-crepe.jpg` | كريب مكاني | see source page |  | CC0 1.0 (public domain) | 2026-12-06 |
-| `d102.jpg` | ميكس لحوم | barb's mixed plum and nectarine galette - roland in vancouver (167) | https://www.flickr.com/photos/35034347371@N01/225726548 | CC0 1.0 (public domain) | 2026-12-06 |
-| `d103.jpg` | ميكس فراخ | a partitioned shawarma salad tray with creamy sauce, seasoned chicken, and a colorful mix of carrots, cucumbers, and corn. | https://wordpress.org/photos/photo/8286a08612/ | CC0 1.0 (public domain) | 2026-12-06 |
-| `d104.jpg` | كفتة | taco bell rattlesnake fries burrito | https://www.flickr.com/photos/140641142@N05/42535021520 | CC0 1.0 (public domain) | 2026-12-06 |
+| `d96.jpg` | تشيكن شيدر | a top-down view of a rectangular platter filled with chicken shawarma, french fries, and two small white bowls containing dipping sauces, possibly garlic sauce and a chili sauce. | https://wordpress.org/photos/photo/7606896716/ | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
+| `d97.jpg` | كريب الحراق | a crispy uttapam (a type of dosa, commonly known as a south indian savory pancake or an indian vegetable pancake) topped with chopped onions, green chili, and herbs is served on a turquoise plate. the golden-brown surface and colorful toppings create an inviting close-up food photograph. captured in palazhi, kozhikode, kerala. | https://wordpress.org/photos/photo/8386a82d21/ | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
+| `d99.jpg` | كوردن بلو | 20240820 ai presidente bernardo arevalo visita emprendimiento de quesadillas arrieta asuncion mita jutiapa 007 | https://www.flickr.com/photos/75626679@N07/53936528028 | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
+| `d100.jpg` | هوت دوج | chicken quesadilla | https://www.flickr.com/photos/7633518@N08/54276816730 | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
+| `savory-crepe.jpg` | كريب مكاني | see source page |  | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
+| `d102.jpg` | ميكس لحوم | barb's mixed plum and nectarine galette - roland in vancouver (167) | https://www.flickr.com/photos/35034347371@N01/225726548 | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
+| `d103.jpg` | ميكس فراخ | a partitioned shawarma salad tray with creamy sauce, seasoned chicken, and a colorful mix of carrots, cucumbers, and corn. | https://wordpress.org/photos/photo/8286a08612/ | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
+| `d104.jpg` | كفتة | taco bell rattlesnake fries burrito | https://www.flickr.com/photos/140641142@N05/42535021520 | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
 | `d105.jpg` | زنجر | chicken sandwich against dark background | https://www.pexels.com/photo/chicken-sandwich-against-dark-background-17121411/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `d106.jpg` | شيش | taco bell rattlesnake fries burrito | https://www.flickr.com/photos/140641142@N05/42535021620 | CC0 1.0 (public domain) | 2026-12-06 |
-| `d108.jpg` | كرسبي | burger with lettuce | https://www.pexels.com/photo/burger-with-lettuce-5175505/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
+| `d106.jpg` | شيش | taco bell rattlesnake fries burrito | https://www.flickr.com/photos/140641142@N05/42535021620 | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
+| `d108.jpg` | كرسبي | chicken shawarma wrap on a plate | https://www.flickr.com/photos/41284017@N08/54093219273 | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
 | `d109.jpg` | بانيكة | stack of fresh crepes on a plate | https://www.pexels.com/photo/stack-of-fresh-crepes-on-a-plate-35487016/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `d110.jpg` | سجق | shawarma de frango | https://www.flickr.com/photos/195390427@N03/52140128548 | CC0 1.0 (public domain) | 2026-12-06 |
-| `cola.jpg` | شي كولا كانز | see source page |  | CC0 1.0 (public domain) | 2026-12-06 |
-| `d114.jpg` | مياه كبيرة | bottle washing department, yoxall bros, north fitzroy, victoria - very early 1900s | https://www.flickr.com/photos/70994841@N07/35776005985 | CC0 1.0 (public domain) | 2026-12-06 |
-| `water.jpg` | مياه صغيرة | see source page |  | CC0 1.0 (public domain) | 2026-12-06 |
+| `d110.jpg` | سجق | shawarma de frango | https://www.flickr.com/photos/195390427@N03/52140128548 | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
+| `cola.jpg` | شي كولا كانز | see source page |  | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
+| `d114.jpg` | مياه كبيرة | bottle washing department, yoxall bros, north fitzroy, victoria - very early 1900s | https://www.flickr.com/photos/70994841@N07/35776005985 | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
+| `water.jpg` | مياه صغيرة | see source page |  | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
 | `d39.jpg` | فراخ مشوية | a wooden tray with chicken wings and vegetables | https://www.pexels.com/photo/a-wooden-tray-with-chicken-wings-and-vegetables-27558298/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `ribs.jpg` | ريش | see source page |  | CC0 1.0 (public domain) | 2026-12-06 |
-| `sausage.jpg` | سجق | see source page |  | CC0 1.0 (public domain) | 2026-12-06 |
+| `ribs.jpg` | ريش | see source page |  | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
+| `sausage.jpg` | سجق | see source page |  | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
 | `d42.jpg` | مشكل | delicious grilled meat and vegetable skewers on bbq | https://www.pexels.com/photo/delicious-grilled-meat-and-vegetable-skewers-on-bbq-37198642/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `shish.jpg` | شيش | see source page |  | CC0 1.0 (public domain) | 2026-12-06 |
+| `shish.jpg` | شيش | see source page |  | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
 | `d44.jpg` | طرب | delicious grilled meat skewers over charcoal grill | https://www.pexels.com/photo/delicious-grilled-meat-skewers-over-charcoal-grill-37058630/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `kebab.jpg` | كباب | see source page |  | CC0 1.0 (public domain) | 2026-12-06 |
-| `kofta.jpg` | كفتة | see source page |  | CC0 1.0 (public domain) | 2026-12-06 |
+| `kebab.jpg` | كباب | see source page |  | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
+| `kofta.jpg` | كفتة | see source page |  | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
 | `d63.jpg` | حشو اطراف ميكس جبن | close up of a slice of margarita pizza on a plate | https://www.pexels.com/photo/close-up-of-a-slice-of-margarita-pizza-on-a-plate-35760004/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d64.jpg` | رانش بيف | close up photo of pizza | https://www.pexels.com/photo/close-up-photo-of-pizza-2918537/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d65.jpg` | جمبري | close up shot of a slice of pizza on a plate | https://www.pexels.com/photo/close-up-shot-of-a-slice-of-pizza-on-a-plate-9708719/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
@@ -108,7 +108,7 @@ listed below, and each row is one dish.
 | `d71.jpg` | ميكس تشيكن | a pizza taken from an oven | https://www.pexels.com/photo/a-pizza-taken-from-an-oven-13946695/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d72.jpg` | فرايد تشيكن | close up of pizza slices | https://www.pexels.com/photo/close-up-of-pizza-slices-19786200/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d73.jpg` | سموكد تشيكن | close up of tasty melty cheese pizza slice | https://www.pexels.com/photo/close-up-of-tasty-melty-cheese-pizza-slice-32235261/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `chicken-pizza.jpg` | تشيكن باربيكيو | see source page |  | CC0 1.0 (public domain) | 2026-12-06 |
+| `chicken-pizza.jpg` | تشيكن باربيكيو | see source page |  | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
 | `d75.jpg` | تشيكن رانش | close up of a delicious pizza | https://www.pexels.com/photo/close-up-of-a-delicious-pizza-5848255/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d76.jpg` | ميكس تشيز | close up of pizza on plate | https://www.pexels.com/photo/close-up-of-pizza-on-plate-5903097/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d77.jpg` | خضار | classical pizza napoletana | https://www.pexels.com/photo/classical-pizza-napoletana-15215605/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
@@ -122,7 +122,7 @@ listed below, and each row is one dish.
 | `d53.jpg` | وجبة كفتة | delicious chicken fillet with rice and salad | https://www.pexels.com/photo/delicious-chicken-fillet-with-rice-and-salad-36627096/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d54.jpg` | وجبة شيش طاووق | delicious crispy chicken rice plate | https://www.pexels.com/photo/delicious-crispy-chicken-rice-plate-34628053/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d55.jpg` | وجبة نص فرخة | delicious grilled chicken with saffron rice on plate | https://www.pexels.com/photo/delicious-grilled-chicken-with-saffron-rice-on-plate-32986472/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `soup.jpg` | شوربة | see source page |  | CC0 1.0 (public domain) | 2026-12-06 |
+| `soup.jpg` | شوربة | see source page |  | Public domain (CC0 / Public Domain Mark) | 2026-12-06 |
 | `d57.jpg` | ساندوتش سجق | close up of fresh wrap sandwich in lunch box | https://www.pexels.com/photo/close-up-of-fresh-wrap-sandwich-in-lunch-box-34644340/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d58.jpg` | رغيف حواوشي | close up of wraps with meat | https://www.pexels.com/photo/close-up-of-wraps-with-meat-14639388/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d59.jpg` | ساندوتش كباب | close up photo of sliced shawarma | https://www.pexels.com/photo/close-up-photo-of-sliced-shawarma-5779364/ | Pexels License (free to use, no attribution required) | 2026-12-06 |

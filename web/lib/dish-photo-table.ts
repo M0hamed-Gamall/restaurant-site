@@ -13,8 +13,8 @@ import type { FoodPhoto } from './food-photos';
  */
 const PEXELS = 'Pexels License — free to use, no attribution required';
 const PEXELS_URL = 'https://www.pexels.com/license/';
-const CC0 = 'CC0 1.0 — public domain, no rights reserved';
-const CC0_URL = 'https://creativecommons.org/publicdomain/zero/1.0/';
+const CC0 = 'Public domain (CC0 / Public Domain Mark) — no rights reserved';
+const CC0_URL = 'https://creativecommons.org/publicdomain/';
 const TAKEN = '2026-12-06';
 
 export const ITEM_PHOTOS: Record<number, FoodPhoto> = {
@@ -776,11 +776,11 @@ export const ITEM_PHOTOS: Record<number, FoodPhoto> = {
   },
   108: {
     src: '/food/d108.jpg',
-    alt: 'ساندوتش فراخ مقرمش',
-    subject: 'burger with lettuce',
-    source: 'https://www.pexels.com/photo/burger-with-lettuce-5175505/',
-    license: PEXELS,
-    licenseUrl: PEXELS_URL,
+    alt: 'كريب مالح ملفوف في طبق',
+    subject: 'chicken shawarma wrap on a plate',
+    source: 'https://www.flickr.com/photos/41284017@N08/54093219273',
+    license: CC0,
+    licenseUrl: CC0_URL,
     retrieved: TAKEN,
   },
   109: {
