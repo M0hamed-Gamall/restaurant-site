@@ -58,7 +58,8 @@ async function placeOrder(phone: string, name: string): Promise<number> {
     })
     .expect(201);
 
-  return response.body.order.id;
+  const { rows } = await pool.query<{ id: number }>('SELECT id FROM orders ORDER BY id DESC LIMIT 1');
+  return rows[0].id;
 }
 
 describe('GET /api/orders', () => {

@@ -173,8 +173,12 @@ export function OrderForm({
         <p className="text-[11px] font-extrabold tracking-[0.3em] text-emerald-700">تم</p>
         <h2 className="display mt-2 text-3xl text-ink">وصلنا طلبك</h2>
         <p className="mt-3 text-sm text-stone-700">
-          رقم الطلب <span className="font-mono font-black text-ink">{placedOrder.id}</span> · الإجمالي{' '}
-          <span className="font-black text-brand">{formatEgp(placedOrder.totalEgp)}</span>
+          {placedOrder.number ? (
+            <>
+              رقم طلبك <span className="font-mono font-black text-ink">#{placedOrder.number}</span> ·{' '}
+            </>
+          ) : null}
+          الإجمالي <span className="font-black text-brand">{formatEgp(placedOrder.totalEgp)}</span>
         </p>
         <ul className="mt-4 space-y-1.5 border-t border-stone-100 pt-4 text-sm text-stone-600">
           {placedOrder.items.map((line) => (

@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { bearerToken, requireAuth, requirePermission } from '../middleware/auth.js';
 import { findSessionUser } from '../auth/sessions.js';
 import { checkOrderRateLimit, findFlagReason } from '../orders/abuse.js';
+import { publicOrder } from '../orders/presentation.js';
 import { createOrder, listOrders, updateOrderStatus } from '../repositories/orderRepository.js';
 
 const newOrderSchema = z.object({
@@ -60,7 +61,8 @@ export function ordersRouter(pool: Pool): Router {
 
     const flagReason = await findFlagReason(pool, parsed.data);
     const order = await createOrder(pool, { ...parsed.data, flagReason, userId });
-    res.status(201).json({ order });
+    // The customer gets their own number, never the sequential id.
+    res.status(201).json({ order: publicOrder(order) });
   });
 
   // Everything below is staff only.

@@ -131,8 +131,40 @@ describe('GET /api/customer/orders', () => {
       .expect(200);
 
     expect(response.body.orders).toHaveLength(1);
-    expect(response.body.orders[0]).toMatchObject({ id: placed.body.order.id, status: 'pending' });
+    expect(response.body.orders[0]).toMatchObject({ number: placed.body.order.number, status: 'pending' });
+    expect(response.body.orders[0].id).toBeUndefined();
     expect(response.body.orders[0].items).toHaveLength(1);
+  });
+
+  it("numbers a customer's own orders from one, without revealing the restaurant total", async () => {
+    const session = await register('01010121080').expect(201);
+    const token = session.body.token as string;
+
+    // A guest order lands first, so the internal id is already ahead of the customer's count.
+    await request(app()).post('/api/orders').send(order('01010129999')).expect(201);
+
+    const first = await request(app())
+      .post('/api/orders')
+      .set('authorization', `Bearer ${token}`)
+      .send(order('01010121080'))
+      .expect(201);
+    const second = await request(app())
+      .post('/api/orders')
+      .set('authorization', `Bearer ${token}`)
+      .send(order('01010121080'))
+      .expect(201);
+
+    expect(first.body.order.number).toBe(1);
+    expect(second.body.order.number).toBe(2);
+    expect(first.body.order.id).toBeUndefined();
+
+    const mine = await request(app())
+      .get('/api/customer/orders')
+      .set('authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(mine.body.orders.map((placed: { number: number }) => placed.number)).toEqual([2, 1]);
+    expect(mine.body.orders[0].id).toBeUndefined();
   });
 
   it('never shows a guest order that merely shares the phone number', async () => {

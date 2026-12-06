@@ -25,6 +25,8 @@ export type OrderLine = {
 
 export type Order = {
   id: number;
+  /** The customer's own running number; null for a guest order. */
+  number: number | null;
   status: string;
   totalEgp: number;
   createdAt: string;
@@ -32,6 +34,8 @@ export type Order = {
 };
 
 export type StaffOrder = Order & {
+  /** The account that placed it, or null for a guest order. */
+  userId: number | null;
   customerName: string;
   phone: string;
   address: string;
@@ -57,6 +61,33 @@ export const NEXT_STATUSES: Record<string, string[]> = {
   delivered: [],
   cancelled: [],
 };
+
+/**
+ * Fills in each order's number in its customer's own list: their first order is 1,
+ * their second is 2. It is derived from the order ids, never from a global counter,
+ * so it says nothing about how many orders the restaurant has taken. A guest order
+ * has no customer and so no number.
+ */
+async function withCustomerNumbers(pool: Pool, orders: StaffOrder[]): Promise<StaffOrder[]> {
+  const ids = [...new Set(orders.map((order) => order.userId).filter((id): id is number => typeof id === 'number'))];
+  if (ids.length === 0) return orders;
+
+  const placeholders = ids.map((_, index) => `$${index + 1}`).join(', ');
+  const { rows } = await pool.query<{ id: number; user_id: number }>(
+    `SELECT id, user_id FROM orders WHERE user_id IN (${placeholders}) ORDER BY user_id, id`,
+    ids,
+  );
+
+  const position = new Map<number, number>();
+  const seen = new Map<number, number>();
+  for (const row of rows) {
+    const next = (seen.get(row.user_id) ?? 0) + 1;
+    seen.set(row.user_id, next);
+    position.set(row.id, next);
+  }
+
+  return orders.map((order) => ({ ...order, number: position.get(order.id) ?? null }));
+}
 
 /**
  * Creates an order and its lines in one transaction.
@@ -101,7 +132,11 @@ export async function createOrder(pool: Pool, input: NewOrderInput): Promise<Ord
 
     const totalEgp = lines.reduce((sum, line) => sum + line.lineTotalEgp, 0);
 
-    const { rows: orderRows } = await client.query<{ id: number; status: string; created_at: Date }>(
+    const { rows: orderRows } = await client.query<{
+      id: number;
+      status: string;
+      created_at: Date;
+    }>(
       `INSERT INTO orders (customer_name, phone, phone_digits, address, notes, total_egp, flag_reason, user_id)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING id, status, created_at`,
@@ -118,6 +153,18 @@ export async function createOrder(pool: Pool, input: NewOrderInput): Promise<Ord
     );
     const order = orderRows[0];
 
+    // The order just inserted counts itself, so this is its place in the customer's list.
+    const number =
+      input.userId == null
+        ? null
+        : Number(
+            (
+              await client.query<{ total: string }>('SELECT count(*) AS total FROM orders WHERE user_id = $1', [
+                input.userId,
+              ])
+            ).rows[0].total,
+          );
+
     for (const line of lines) {
       await client.query(
         `INSERT INTO order_items (order_id, menu_item_id, menu_item_variant_id, variant_label, quantity, unit_price_egp)
@@ -130,6 +177,7 @@ export async function createOrder(pool: Pool, input: NewOrderInput): Promise<Ord
 
     return {
       id: order.id,
+      number,
       status: order.status,
       totalEgp,
       createdAt: new Date(order.created_at).toISOString(),
@@ -145,6 +193,7 @@ export async function createOrder(pool: Pool, input: NewOrderInput): Promise<Ord
 
 type StaffOrderRow = {
   id: number;
+  user_id: number | null;
   status: string;
   total_egp: string;
   created_at: Date;
@@ -167,6 +216,11 @@ type StaffLineRow = {
 
 async function withLines(pool: Pool, rows: StaffOrderRow[]): Promise<StaffOrder[]> {
   if (rows.length === 0) return [];
+  const orders = await withLinesOnly(pool, rows);
+  return withCustomerNumbers(pool, orders);
+}
+
+async function withLinesOnly(pool: Pool, rows: StaffOrderRow[]): Promise<StaffOrder[]> {
 
   const ids = rows.map((row) => row.id);
   const placeholders = ids.map((_, index) => `$${index + 1}`).join(', ');
@@ -198,6 +252,8 @@ async function withLines(pool: Pool, rows: StaffOrderRow[]): Promise<StaffOrder[
 
   return rows.map((row) => ({
     id: row.id,
+    number: null,
+    userId: row.user_id,
     status: row.status,
     totalEgp: Number(row.total_egp),
     createdAt: new Date(row.created_at).toISOString(),
@@ -210,7 +266,7 @@ async function withLines(pool: Pool, rows: StaffOrderRow[]): Promise<StaffOrder[
   }));
 }
 
-const STAFF_ORDER_COLUMNS = `id, status, total_egp, created_at, customer_name, phone, address, notes, flag_reason`;
+const STAFF_ORDER_COLUMNS = `id, user_id, status, total_egp, created_at, customer_name, phone, address, notes, flag_reason`;
 
 /** Newest first, optionally only one status, with a simple "before this id" cursor. */
 export async function listOrders(

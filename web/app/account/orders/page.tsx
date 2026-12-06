@@ -61,9 +61,11 @@ export default async function MyOrdersPage() {
         ) : (
           <div className="mt-5 space-y-4">
             {orders.map((order) => (
-              <article key={order.id} className="rounded-2xl bg-white p-4 ring-1 ring-stone-200">
+              <article key={`${order.number}-${order.createdAt}`} className="rounded-2xl bg-white p-4 ring-1 ring-stone-200">
                 <header className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-sm font-bold text-stone-500">#{order.id}</span>
+                  <span className="font-mono text-sm font-bold text-stone-500">
+                    {order.number ? `#${order.number}` : 'طلب'}
+                  </span>
                   <span
                     className={`rounded-full px-2.5 py-1 text-xs font-extrabold ${STATUS_STYLES[order.status] ?? ''}`}
                   >

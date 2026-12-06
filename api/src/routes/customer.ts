@@ -6,6 +6,7 @@ import { checkRateLimit } from '../auth/rateLimit.js';
 import { createSession, deleteSession } from '../auth/sessions.js';
 import { bearerToken, currentUser, requireAuth, requirePermission } from '../middleware/auth.js';
 import { normalizePhone } from '../orders/abuse.js';
+import { publicOrder } from '../orders/presentation.js';
 import { listOrdersForUser } from '../repositories/orderRepository.js';
 import { createCustomer, findUserByPhone } from '../repositories/userRepository.js';
 
@@ -27,23 +28,9 @@ const REGISTER_WINDOW_MS = 60 * 60 * 1000;
 const LOGIN_ATTEMPTS = 10;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 
-/** A customer's own view of an order: no other customer's details can ride along. */
+/** A customer's own view of an order: no other customer's details, and no internal id. */
 function forCustomer(order: Awaited<ReturnType<typeof listOrdersForUser>>[number]) {
-  return {
-    id: order.id,
-    status: order.status,
-    totalEgp: order.totalEgp,
-    createdAt: order.createdAt,
-    items: order.items.map((line) => ({
-      variantId: line.variantId,
-      menuItemId: line.menuItemId,
-      name: line.name,
-      variantLabel: line.variantLabel,
-      quantity: line.quantity,
-      unitPriceEgp: line.unitPriceEgp,
-      lineTotalEgp: line.lineTotalEgp,
-    })),
-  };
+  return publicOrder(order);
 }
 
 export function customerRouter(pool: Pool): Router {

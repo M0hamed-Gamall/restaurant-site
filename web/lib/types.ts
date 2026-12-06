@@ -30,16 +30,19 @@ export type OrderLine = {
   lineTotalEgp: number;
 };
 
+/** An order as its customer sees it: their own number, never the restaurant's id. */
 export type Order = {
-  id: number;
+  number: number | null;
   status: string;
   totalEgp: number;
   createdAt: string;
   items: OrderLine[];
 };
 
-/** What the staff screen reads: an order plus the customer details it must show. */
+/** What the staff screen reads: the internal id, the customer's number, and their details. */
 export type StaffOrder = Order & {
+  id: number;
+  userId: number | null;
   customerName: string;
   phone: string;
   address: string;

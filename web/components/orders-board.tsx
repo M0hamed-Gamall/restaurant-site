@@ -91,7 +91,12 @@ export function OrdersBoard({ orders }: { orders: StaffOrder[] }) {
       {orders.map((order) => (
         <article key={order.id} className="rounded-2xl bg-white p-4 ring-1 ring-stone-200">
           <header className="flex items-center justify-between gap-2">
-            <span className="font-mono text-sm font-bold text-stone-500">#{order.id}</span>
+            <span className="flex items-center gap-2">
+              <span className="font-mono text-sm font-bold text-stone-500">#{order.id}</span>
+              <span className="rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] font-bold text-stone-600">
+                {order.number ? `رقم العميل #${order.number}` : 'ضيف'}
+              </span>
+            </span>
             <span className={`rounded-full px-2.5 py-1 text-xs font-extrabold ${STATUS_STYLES[order.status] ?? ''}`}>
               {STATUS_LABELS[order.status] ?? order.status}
             </span>
