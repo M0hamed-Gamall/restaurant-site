@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 import { apiBaseUrl } from '@/lib/api';
+import { CUSTOMER_COOKIE } from '@/lib/customer-session';
+import { orderHeaders } from '@/lib/order-forwarding';
 
 /**
  * The browser posts to this same-origin route, which forwards the order to the
@@ -9,9 +12,13 @@ import { apiBaseUrl } from '@/lib/api';
 export async function POST(request: Request) {
   const body = await request.json();
 
+  // A signed-in customer's order belongs to their account, so their session goes
+  // along with it. A guest order travels without one and stays unlinked.
+  const token = (await cookies()).get(CUSTOMER_COOKIE)?.value ?? null;
+
   const response = await fetch(`${apiBaseUrl()}/api/orders`, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: orderHeaders(token),
     body: JSON.stringify(body),
     cache: 'no-store',
   });
