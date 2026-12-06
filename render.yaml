@@ -1,5 +1,7 @@
 # Render blueprint: two free web services, both built from their own Dockerfile.
 # Apply it with Render -> New -> Blueprint and pick this repository.
+# `plan: free` is the free instance type (0.1 CPU / 512 MB). Leaving `plan` out would
+# default to the paid 0.5c-512mb, so this field is what keeps the blueprint free.
 # Values marked `sync: false` are asked for in the dashboard and never committed.
 services:
   - type: web
@@ -11,7 +13,7 @@ services:
     dockerfilePath: ./Dockerfile
     # The image boots through dist/index.js: migrations, seed if the menu is empty, then listen.
     healthCheckPath: /health
-    autoDeploy: false
+    autoDeployTrigger: 'off'
     envVars:
       - key: NODE_ENV
         value: production
@@ -28,7 +30,7 @@ services:
     rootDir: web
     dockerfilePath: ./Dockerfile
     healthCheckPath: /
-    autoDeploy: false
+    autoDeployTrigger: 'off'
     envVars:
       - key: NODE_ENV
         value: production
