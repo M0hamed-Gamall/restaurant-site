@@ -2,7 +2,23 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fetchMenu } from './api';
 
 const menuBody = {
-  items: [{ id: 1, name: 'كشري', description: '', priceEgp: 60, category: 'سندوتشات', isAvailable: true }],
+  categories: [
+    {
+      id: 1,
+      slug: 'sandwiches',
+      name: 'سندوتشات',
+      note: '',
+      items: [
+        {
+          id: 1,
+          name: 'كشري',
+          description: '',
+          isNew: false,
+          variants: [{ id: 7, label: '', priceEgp: 60 }],
+        },
+      ],
+    },
+  ],
 };
 
 function okResponse(body: unknown): Response {
@@ -26,7 +42,9 @@ describe('fetchMenu', () => {
     const request = fetchMenu();
     await vi.advanceTimersByTimeAsync(1000);
 
-    await expect(request).resolves.toHaveLength(1);
+    const categories = await request;
+    expect(categories).toHaveLength(1);
+    expect(categories[0].items[0].variants[0].priceEgp).toBe(60);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 

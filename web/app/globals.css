@@ -1,9 +1,35 @@
 @import 'tailwindcss';
 
+@theme {
+  /* Taken from the printed menu: the red of the wordmark and the yellow of the sun. */
+  --color-brand: #e11d22;
+  --color-brand-dark: #b3141b;
+  --color-brand-deep: #5e0a10;
+  --color-sun: #ffdf01;
+  --color-cream: #fffaf1;
+
+  --font-sans: 'Cairo', 'Noto Kufi Arabic', 'Segoe UI', Tahoma, system-ui, sans-serif;
+}
+
 :root {
   color-scheme: light;
 }
 
 body {
-  font-family: system-ui, 'Segoe UI', Tahoma, 'Noto Naskh Arabic', sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* A soft glow behind the hero, so the flat red has some depth without a photo. */
+.hero-glow {
+  background-image:
+    radial-gradient(60rem 22rem at 85% -10%, rgba(255, 223, 1, 0.22), transparent 70%),
+    radial-gradient(40rem 18rem at 5% 120%, rgba(225, 29, 34, 0.55), transparent 70%);
+}
+
+/* A quiet leader of dots between a dish and its price, the way a printed menu does it. */
+.price-leader {
+  background-image: radial-gradient(circle, rgba(120, 113, 108, 0.45) 1px, transparent 1px);
+  background-size: 6px 6px;
+  background-repeat: repeat-x;
+  background-position: center;
 }

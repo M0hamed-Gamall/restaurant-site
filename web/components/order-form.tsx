@@ -2,11 +2,23 @@
 
 import { useMemo, useState } from 'react';
 import { formatEgp } from '@/lib/format';
-import type { MenuItem, Order } from '@/lib/types';
+import type { MenuCategory, MenuItem, Order } from '@/lib/types';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
 
-export function OrderForm({ items }: { items: MenuItem[] }) {
+type ChosenLine = {
+  variantId: number;
+  quantity: number;
+  item: MenuItem;
+  label: string;
+  priceEgp: number;
+};
+
+function variantName(item: MenuItem, label: string): string {
+  return label ? `${item.name} — ${label}` : item.name;
+}
+
+export function OrderForm({ categories }: { categories: MenuCategory[] }) {
   const [quantities, setQuantities] = useState<Record<number, number>>({});
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
@@ -16,20 +28,34 @@ export function OrderForm({ items }: { items: MenuItem[] }) {
   const [errorMessage, setErrorMessage] = useState('');
   const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
 
-  const chosen = useMemo(
-    () => items.filter((item) => (quantities[item.id] ?? 0) > 0),
-    [items, quantities],
-  );
+  const chosen = useMemo<ChosenLine[]>(() => {
+    const lines: ChosenLine[] = [];
+    for (const category of categories) {
+      for (const item of category.items) {
+        for (const variant of item.variants) {
+          const quantity = quantities[variant.id] ?? 0;
+          if (quantity > 0) {
+            lines.push({
+              variantId: variant.id,
+              quantity,
+              item,
+              label: variant.label,
+              priceEgp: variant.priceEgp,
+            });
+          }
+        }
+      }
+    }
+    return lines;
+  }, [categories, quantities]);
 
-  const total = useMemo(
-    () => chosen.reduce((sum, item) => sum + item.priceEgp * (quantities[item.id] ?? 0), 0),
-    [chosen, quantities],
-  );
+  const total = chosen.reduce((sum, line) => sum + line.priceEgp * line.quantity, 0);
+  const pieces = chosen.reduce((sum, line) => sum + line.quantity, 0);
 
-  function changeQuantity(id: number, delta: number) {
+  function changeQuantity(variantId: number, delta: number) {
     setQuantities((previous) => {
-      const next = Math.min(20, Math.max(0, (previous[id] ?? 0) + delta));
-      return { ...previous, [id]: next };
+      const next = Math.min(20, Math.max(0, (previous[variantId] ?? 0) + delta));
+      return { ...previous, [variantId]: next };
     });
   }
 
@@ -37,7 +63,7 @@ export function OrderForm({ items }: { items: MenuItem[] }) {
     event.preventDefault();
     if (chosen.length === 0) {
       setStatus('error');
-      setErrorMessage('اختار طبق واحد على الأقل.');
+      setErrorMessage('اختار صنف واحد على الأقل.');
       return;
     }
 
@@ -53,7 +79,7 @@ export function OrderForm({ items }: { items: MenuItem[] }) {
           phone,
           address,
           notes: notes.trim() ? notes : undefined,
-          items: chosen.map((item) => ({ menuItemId: item.id, quantity: quantities[item.id] ?? 0 })),
+          items: chosen.map((line) => ({ variantId: line.variantId, quantity: line.quantity })),
         }),
       });
 
@@ -64,6 +90,7 @@ export function OrderForm({ items }: { items: MenuItem[] }) {
 
       setPlacedOrder(data.order);
       setStatus('sent');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       setStatus('error');
       setErrorMessage(error instanceof Error ? error.message : 'حصلت مشكلة، جرّب تاني.');
@@ -72,13 +99,21 @@ export function OrderForm({ items }: { items: MenuItem[] }) {
 
   if (status === 'sent' && placedOrder) {
     return (
-      <div className="mt-8 rounded-2xl border border-green-200 bg-green-50 p-5">
-        <h2 className="text-lg font-bold text-green-900">وصلنا طلبك ✅</h2>
-        <p className="mt-2 text-sm text-green-900">
-          رقم الطلب: <span className="font-mono">{placedOrder.id}</span> · الإجمالي:{' '}
-          <span className="font-semibold">{formatEgp(placedOrder.totalEgp)}</span>
+      <div className="mt-6 rounded-2xl bg-white p-5 ring-1 ring-emerald-200">
+        <h2 className="text-lg font-black text-emerald-800">وصلنا طلبك</h2>
+        <p className="mt-2 text-sm text-stone-700">
+          رقم الطلب <span className="font-mono font-bold">{placedOrder.id}</span> · الإجمالي{' '}
+          <span className="font-bold">{formatEgp(placedOrder.totalEgp)}</span>
         </p>
-        <p className="mt-2 text-sm text-green-800">
+        <ul className="mt-3 space-y-1 text-sm text-stone-600">
+          {placedOrder.items.map((line) => (
+            <li key={line.variantId}>
+              {line.name}
+              {line.variantLabel ? ` — ${line.variantLabel}` : ''} × {line.quantity}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-sm text-stone-600">
           هنتصل بك على {phone} لتأكيد الطلب. الدفع كاش عند التسليم.
         </p>
       </div>
@@ -86,55 +121,85 @@ export function OrderForm({ items }: { items: MenuItem[] }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-8 space-y-8">
+    <form onSubmit={handleSubmit} className="mt-6 space-y-8 pb-28">
       <section>
-        <h2 className="mb-3 text-lg font-bold text-stone-800">١. اختار الأطباق</h2>
-        <ul className="space-y-2">
-          {items.map((item) => {
-            const quantity = quantities[item.id] ?? 0;
-            return (
-              <li
-                key={item.id}
-                className="flex items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-3"
-              >
-                <div>
-                  <p className="font-semibold text-stone-900">{item.name}</p>
-                  <p className="text-sm text-stone-500">{formatEgp(item.priceEgp)}</p>
-                </div>
-                <div className="flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => changeQuantity(item.id, -1)}
-                    className="h-8 w-8 rounded-lg border border-stone-300 text-lg leading-none text-stone-700"
-                    aria-label={`قلل ${item.name}`}
-                  >
-                    −
-                  </button>
-                  <span className="w-6 text-center font-mono">{quantity}</span>
-                  <button
-                    type="button"
-                    onClick={() => changeQuantity(item.id, 1)}
-                    className="h-8 w-8 rounded-lg border border-stone-300 text-lg leading-none text-stone-700"
-                    aria-label={`زيد ${item.name}`}
-                  >
-                    +
-                  </button>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+        <h2 className="text-lg font-black text-brand-deep">١. اختار الأصناف</h2>
+
+        <div className="mt-3 space-y-6">
+          {categories.map((category) => (
+            <div key={category.slug}>
+              <h3 className="mb-2 text-sm font-extrabold text-stone-500">{category.name}</h3>
+              <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200/80">
+                {category.items.map((item) => (
+                  <li key={item.id} className="px-3 py-3">
+                    <p className="flex items-center gap-2 text-sm font-bold text-stone-900">
+                      {item.name}
+                      {item.isNew ? (
+                        <span className="rounded-full bg-sun px-2 py-0.5 text-[10px] font-extrabold text-brand-deep">
+                          جديد
+                        </span>
+                      ) : null}
+                    </p>
+
+                    <ul className="mt-2 space-y-1.5">
+                      {item.variants.map((variant) => {
+                        const quantity = quantities[variant.id] ?? 0;
+                        return (
+                          <li
+                            key={variant.id}
+                            className="flex items-center justify-between gap-3 rounded-xl bg-stone-50 px-3 py-2"
+                          >
+                            <span className="text-sm text-stone-700">
+                              {variant.label ? (
+                                <span className="font-semibold text-stone-800">{variant.label}</span>
+                              ) : null}
+                              <span className={variant.label ? 'ms-2 font-bold text-brand-dark' : 'font-bold text-brand-dark'}>
+                                {formatEgp(variant.priceEgp)}
+                              </span>
+                            </span>
+
+                            <span className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => changeQuantity(variant.id, -1)}
+                                className="h-8 w-8 rounded-lg bg-white text-lg leading-none text-stone-700 ring-1 ring-stone-300"
+                                aria-label={`قلل ${variantName(item, variant.label)}`}
+                              >
+                                −
+                              </button>
+                              <span className="w-6 text-center font-mono text-sm font-bold">
+                                {quantity}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() => changeQuantity(variant.id, 1)}
+                                className="h-8 w-8 rounded-lg bg-brand text-lg leading-none text-white"
+                                aria-label={`زيد ${variantName(item, variant.label)}`}
+                              >
+                                +
+                              </button>
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section>
-        <h2 className="mb-3 text-lg font-bold text-stone-800">٢. بيانات التوصيل</h2>
-        <div className="space-y-3">
+        <h2 className="text-lg font-black text-brand-deep">٢. بيانات التوصيل</h2>
+        <div className="mt-3 space-y-3">
           <input
             required
             value={customerName}
             onChange={(event) => setCustomerName(event.target.value)}
             placeholder="الاسم"
-            className="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none focus:border-amber-500"
+            className="w-full rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-stone-300 outline-none focus:ring-2 focus:ring-brand"
           />
           <input
             required
@@ -142,7 +207,8 @@ export function OrderForm({ items }: { items: MenuItem[] }) {
             onChange={(event) => setPhone(event.target.value)}
             placeholder="رقم الموبايل"
             inputMode="tel"
-            className="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none focus:border-amber-500"
+            dir="ltr"
+            className="w-full rounded-xl bg-white px-4 py-3 text-start text-sm ring-1 ring-stone-300 outline-none focus:ring-2 focus:ring-brand"
           />
           <textarea
             required
@@ -150,34 +216,40 @@ export function OrderForm({ items }: { items: MenuItem[] }) {
             onChange={(event) => setAddress(event.target.value)}
             placeholder="العنوان بالتفصيل (الشارع، رقم العمارة، الدور، علامة مميزة)"
             rows={3}
-            className="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none focus:border-amber-500"
+            className="w-full rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-stone-300 outline-none focus:ring-2 focus:ring-brand"
           />
           <textarea
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
             placeholder="ملاحظات (اختياري)"
             rows={2}
-            className="w-full rounded-xl border border-stone-300 bg-white px-4 py-3 text-sm outline-none focus:border-amber-500"
+            className="w-full rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-stone-300 outline-none focus:ring-2 focus:ring-brand"
           />
         </div>
       </section>
 
       {status === 'error' ? (
-        <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{errorMessage}</p>
+        <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-800 ring-1 ring-red-200">
+          {errorMessage}
+        </p>
       ) : null}
 
-      <div className="flex items-center justify-between rounded-2xl border border-stone-200 bg-white p-4">
-        <div>
-          <p className="text-sm text-stone-500">الإجمالي</p>
-          <p className="text-xl font-bold text-stone-900">{formatEgp(total)}</p>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 px-3 py-2.5 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
+          <div>
+            <p className="text-[11px] font-semibold text-stone-500">
+              {pieces > 0 ? `${pieces} صنف في السلة` : 'السلة فاضية'}
+            </p>
+            <p className="text-lg font-black text-brand-deep">{formatEgp(total)}</p>
+          </div>
+          <button
+            type="submit"
+            disabled={status === 'sending'}
+            className="rounded-xl bg-brand px-6 py-3 text-sm font-extrabold text-white disabled:opacity-60"
+          >
+            {status === 'sending' ? 'بنرسل الطلب…' : 'أكد الطلب'}
+          </button>
         </div>
-        <button
-          type="submit"
-          disabled={status === 'sending'}
-          className="rounded-xl bg-amber-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-amber-700 disabled:opacity-60"
-        >
-          {status === 'sending' ? 'بنرسل الطلب…' : 'أكد الطلب'}
-        </button>
       </div>
     </form>
   );

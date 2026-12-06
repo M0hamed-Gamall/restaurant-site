@@ -1,4 +1,4 @@
-import type { MenuItem } from './types';
+import type { MenuCategory } from './types';
 
 /** Where the API lives. Inside Docker Compose this is http://api:4000. */
 export function apiBaseUrl(): string {
@@ -20,7 +20,7 @@ function sleep(ms: number): Promise<void> {
  * Server-side fetch of the menu, retried a couple of times before giving up.
  * Always fresh: the page is rendered per request, and caching can come later.
  */
-export async function fetchMenu(): Promise<MenuItem[]> {
+export async function fetchMenu(): Promise<MenuCategory[]> {
   let lastError: unknown;
 
   for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
@@ -34,8 +34,8 @@ export async function fetchMenu(): Promise<MenuItem[]> {
         throw new Error(`The menu API answered with ${response.status}`);
       }
 
-      const data = (await response.json()) as { items: MenuItem[] };
-      return data.items;
+      const data = (await response.json()) as { categories: MenuCategory[] };
+      return data.categories;
     } catch (error) {
       lastError = error;
       const backoff = BACKOFF_MS[attempt];
