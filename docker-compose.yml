@@ -1,0 +1,47 @@
+# Local development stack: Postgres, the API and the web app.
+# Start it with:  cp .env.example .env  &&  docker compose up --build
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-restaurant}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+      POSTGRES_DB: ${POSTGRES_DB:-restaurant}
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-restaurant} -d ${POSTGRES_DB:-restaurant}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./api
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-restaurant}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-restaurant}
+      CORS_ORIGINS: http://localhost:3000
+    ports:
+      - '4000:4000'
+    depends_on:
+      db:
+        condition: service_healthy
+    # Migrations run on every start; they are idempotent, so this is safe.
+    # Seed the menu once with: docker compose exec api node dist/seed.js
+    command: ['sh', '-c', 'node dist/migrate.js && node dist/server.js']
+
+  web:
+    build: ./web
+    environment:
+      NODE_ENV: production
+      API_URL: http://api:4000
+    ports:
+      - '3000:3000'
+    depends_on:
+      - api
+
+volumes:
+  pgdata:

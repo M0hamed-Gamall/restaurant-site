@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# builds
+dist/
+.next/
+out/
+
+# env files: never commit real values
+.env
+.env.*
+!.env.example
+
+# test and tool output
+coverage/
+*.log
+*.tsbuildinfo
+next-env.d.ts
+
+# editor and OS noise
+.DS_Store
+.idea/
+.vscode/

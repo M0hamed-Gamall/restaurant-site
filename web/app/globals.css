@@ -1,0 +1,9 @@
+@import 'tailwindcss';
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  font-family: system-ui, 'Segoe UI', Tahoma, 'Noto Naskh Arabic', sans-serif;
+}
