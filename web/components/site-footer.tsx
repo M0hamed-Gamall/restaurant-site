@@ -68,6 +68,17 @@ export function SiteFooter() {
         <p className="mt-10 border-t border-on-panel/10 pt-6 text-xs text-on-panel/40">
           © {new Date().getFullYear()} {RESTAURANT.name} — {RESTAURANT.tagline}
         </p>
+        <p className="mt-2 text-[11px] text-on-panel/30">
+          تطوير وبرمجة{' '}
+          <a
+            href="https://mohamed-gamall-portfolio.vercel.app/#contact"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition hover:text-on-panel/60 hover:underline"
+          >
+            Mohamed Gamal
+          </a>
+        </p>
       </div>
     </footer>
   );
