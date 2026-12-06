@@ -7,6 +7,7 @@ import { fetchMenu } from '@/lib/api';
 import { customerUser } from '@/lib/customer-session';
 import { formatEgp } from '@/lib/format';
 import { isOpenAt } from '@/lib/hours';
+import { ORDER_INTRO } from '@/lib/order-intro';
 import { OPENING_HOURS, RESTAURANT } from '@/lib/restaurant';
 import type { MenuCategory } from '@/lib/types';
 
@@ -39,35 +40,39 @@ export default async function OrderPage() {
       )}
 
       <header className="border-b border-line bg-cream">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4 px-4 py-7 sm:px-6 sm:py-9">
-          <div>
-            <p className="text-[11px] font-extrabold tracking-[0.35em] text-muted-2">المنيو · أوردر</p>
+        <div className="mx-auto max-w-6xl px-4 py-7 sm:px-6 sm:py-9">
+          <p className="text-[11px] font-extrabold tracking-[0.35em] text-muted-2">{ORDER_INTRO.eyebrow}</p>
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <h1 className="display mt-2 pb-2 text-[clamp(2rem,5vw,3.25rem)] text-fg">
               اطلب <span className="text-brand-text">دلوقتي</span>
             </h1>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-              اختار اللي يعجبك، اكتب اسمك ورقمك والعنوان، وإحنا نتصل نأكد قبل ما يطلع من المطبخ.
-            </p>
+            {ORDER_INTRO.showPriceBadge || ORDER_INTRO.showAccountLine ? (
+              <div className="flex flex-col items-start gap-2 sm:items-end">
+                {ORDER_INTRO.showPriceBadge && cheapest !== null ? (
+                  <p className="rounded-lg bg-surface px-3 py-2 text-xs font-extrabold text-fg-soft ring-1 ring-line">
+                    {ORDER_INTRO.priceBadgePrefix}{' '}
+                    <span className="text-brand-text">{formatEgp(cheapest)}</span>
+                  </p>
+                ) : null}
+                {ORDER_INTRO.showAccountLine ? (
+                  <p className="text-xs font-bold text-muted">
+                    {customer ? (
+                      <Link href="/account/orders" className="text-brand-text-strong hover:underline">
+                        {ORDER_INTRO.accountSignedIn}
+                      </Link>
+                    ) : (
+                      <Link href="/account/login" className="text-brand-text-strong hover:underline">
+                        {ORDER_INTRO.accountSignedOut}
+                      </Link>
+                    )}
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
           </div>
-
-          <div className="flex flex-col items-start gap-2 sm:items-end">
-            {cheapest === null ? null : (
-              <p className="rounded-lg bg-surface px-3 py-2 text-xs font-extrabold text-fg-soft ring-1 ring-line">
-                الأصناف من <span className="text-brand-text">{formatEgp(cheapest)}</span>
-              </p>
-            )}
-            <p className="text-xs font-bold text-muted">
-              {customer ? (
-                <Link href="/account/orders" className="text-brand-text-strong hover:underline">
-                  طلباتي على حسابي
-                </Link>
-              ) : (
-                <Link href="/account/login" className="text-brand-text-strong hover:underline">
-                  عندك حساب؟ ادخل تشوف طلباتك
-                </Link>
-              )}
-            </p>
-          </div>
+          {ORDER_INTRO.showParagraph ? (
+            <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">{ORDER_INTRO.paragraph}</p>
+          ) : null}
         </div>
       </header>
 
