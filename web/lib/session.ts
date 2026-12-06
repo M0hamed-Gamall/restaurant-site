@@ -20,6 +20,7 @@ export async function sessionUser(): Promise<SessionUser | null> {
     const response = await fetch(`${apiBaseUrl()}/api/auth/me`, {
       headers: { authorization: `Bearer ${token}` },
       cache: 'no-store',
+      signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) return null;
 
@@ -34,6 +35,7 @@ export async function fetchStaffOrders(token: string): Promise<StaffOrder[]> {
   const response = await fetch(`${apiBaseUrl()}/api/orders?limit=50`, {
     headers: { authorization: `Bearer ${token}` },
     cache: 'no-store',
+    signal: AbortSignal.timeout(20000),
   });
 
   if (!response.ok) throw new Error(`The orders API answered with ${response.status}`);

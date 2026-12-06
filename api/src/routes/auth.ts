@@ -41,7 +41,8 @@ export function authRouter(pool: Pool): Router {
     // Same answer for an unknown email and a wrong password, so the endpoint does
     // not tell an attacker which addresses have accounts.
     const ok = user ? await verifyPassword(parsed.data.password, user.passwordHash) : false;
-    if (!user || !ok || !user.isActive) {
+    // Customers sign in with a phone number, not an email, and never belong here.
+    if (!user || !ok || !user.isActive || user.role === 'customer') {
       res.status(401).json({ error: 'invalid_credentials' });
       return;
     }

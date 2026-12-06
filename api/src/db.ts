@@ -13,6 +13,12 @@ export function getPool(): Pool {
   pool ??= new Pool({
     connectionString: config.databaseUrl,
     max: 10,
+    // On a free instance the database can be asleep and the service can be waking.
+    // Without these a request waits on the pool until the platform kills it, and the
+    // customer gets a page that never answers instead of an error we can show.
+    connectionTimeoutMillis: 10_000,
+    idleTimeoutMillis: 30_000,
+    query_timeout: 15_000,
     ...(needsTls ? { ssl: { rejectUnauthorized: false } } : {}),
   });
   return pool;

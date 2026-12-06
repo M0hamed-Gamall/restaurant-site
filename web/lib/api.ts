@@ -9,8 +9,11 @@ export function apiBaseUrl(): string {
 // can take half a minute. Two short retries turn that cold start into a slow
 // page instead of an error page.
 const ATTEMPTS = 3;
-const BACKOFF_MS = [800, 2000];
-const TIMEOUT_MS = 4000;
+const BACKOFF_MS = [500, 1500];
+// A warm API answers in milliseconds; a sleeping one takes half a minute to wake.
+// The first attempt stays short so the common case is fast, and the later ones are
+// long enough to sit through a cold start instead of giving up on it.
+const TIMEOUTS_MS = [5000, 20000, 25000];
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -27,7 +30,7 @@ export async function fetchMenu(): Promise<MenuCategory[]> {
     try {
       const response = await fetch(`${apiBaseUrl()}/api/menu`, {
         cache: 'no-store',
-        signal: AbortSignal.timeout(TIMEOUT_MS),
+        signal: AbortSignal.timeout(TIMEOUTS_MS[attempt] ?? 25000),
       });
 
       if (!response.ok) {

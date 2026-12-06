@@ -10,7 +10,8 @@ import { orderHeaders } from '@/lib/order-forwarding';
  * baked into the bundle.
  */
 export async function POST(request: Request) {
-  const body = await request.json();
+  const body = await request.json().catch(() => null);
+  if (body === null) return NextResponse.json({ error: 'invalid_order' }, { status: 400 });
 
   // A signed-in customer's order belongs to their account, so their session goes
   // along with it. A guest order travels without one and stays unlinked.

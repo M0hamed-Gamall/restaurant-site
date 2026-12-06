@@ -155,17 +155,18 @@ export async function createOrder(pool: Pool, input: NewOrderInput): Promise<Ord
     );
     const order = orderRows[0];
 
-    // The order just inserted counts itself, so this is its place in the customer's list.
-    const number =
-      input.userId == null
-        ? null
-        : Number(
-            (
-              await client.query<{ total: string }>('SELECT count(*) AS total FROM orders WHERE user_id = $1', [
-                input.userId,
-              ])
-            ).rows[0].total,
-          );
+    // The order just inserted counts itself, so this is its place in the customer's
+    // list. The lock is what makes that true: two orders landing from the same
+    // account at the same moment would otherwise both count themselves as number one.
+    let number: number | null = null;
+    if (input.userId != null) {
+      await client.query('SELECT id FROM users WHERE id = $1 FOR UPDATE', [input.userId]);
+      const { rows } = await client.query<{ total: string }>(
+        'SELECT count(*) AS total FROM orders WHERE user_id = $1',
+        [input.userId],
+      );
+      number = Number(rows[0].total);
+    }
 
     for (const line of lines) {
       await client.query(
@@ -336,14 +337,24 @@ export async function updateOrderStatus(pool: Pool, id: number, next: string): P
     throw new HttpError(409, `Order ${id} cannot go from ${current.status} to ${next}`, 'invalid_transition');
   }
 
-  // Confirming starts the countdown, so the first confirmation time is kept.
-  await pool.query(
+  // The read above and the write below are one step only if the write says which
+  // status it is moving from. Two people tapping at once used to be able to send an
+  // order back from delivered to cancelled, because both read "confirmed" first.
+  const { rowCount } = await pool.query(
     `UPDATE orders
         SET status = $1,
             confirmed_at = CASE WHEN $1 = 'confirmed' THEN COALESCE(confirmed_at, now()) ELSE confirmed_at END
-      WHERE id = $2`,
-    [next, id],
+      WHERE id = $2 AND status = $3`,
+    [next, id, current.status],
   );
+
+  if (!rowCount) {
+    // Someone else moved it first: say what it is now rather than pretending.
+    const again = await pool.query<{ status: string }>('SELECT status FROM orders WHERE id = $1', [id]);
+    if (!again.rows[0]) throw new HttpError(404, `Order ${id} does not exist`, 'unknown_order');
+    throw new HttpError(409, `Order ${id} is already ${again.rows[0].status}`, 'invalid_transition');
+  }
+
   const order = await findOrder(pool, id);
   if (!order) throw new HttpError(404, `Order ${id} does not exist`, 'unknown_order');
   return order;

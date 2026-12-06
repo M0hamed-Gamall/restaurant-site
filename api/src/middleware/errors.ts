@@ -22,6 +22,12 @@ export function errorHandler(error: unknown, _req: Request, res: Response, _next
     res.status(error.status).json({ error: error.code, message: error.message });
     return;
   }
+  // express.json() rejects a body it cannot parse; that is the caller's mistake, not
+  // ours, and answering 500 made a bad request look like a broken server.
+  if (error instanceof SyntaxError && 'body' in error) {
+    res.status(400).json({ error: 'invalid_json' });
+    return;
+  }
   console.error('[api] unhandled error', error);
   res.status(500).json({ error: 'internal_error' });
 }
