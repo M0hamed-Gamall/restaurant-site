@@ -1,27 +1,13 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { formatEgp, formatOrderTime } from '@/lib/format';
+import { STATUS_LABELS, STATUS_STYLES } from '@/lib/order-status';
 import type { StaffOrder } from '@/lib/types';
 
-const STATUS_LABELS: Record<string, string> = {
-  pending: 'جديد',
-  confirmed: 'مؤكد',
-  preparing: 'في التحضير',
-  out_for_delivery: 'خرج للتوصيل',
-  delivered: 'تم التسليم',
-  cancelled: 'ملغي',
-};
-
-const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-amber-100 text-amber-900',
-  confirmed: 'bg-sky-100 text-sky-900',
-  preparing: 'bg-indigo-100 text-indigo-900',
-  out_for_delivery: 'bg-purple-100 text-purple-900',
-  delivered: 'bg-emerald-100 text-emerald-900',
-  cancelled: 'bg-stone-200 text-stone-700',
-};
+/** How often the board asks the server for a fresh list. */
+const REFRESH_MS = 5_000;
 
 const NEXT_ACTIONS: Record<string, { status: string; label: string }[]> = {
   pending: [
@@ -46,14 +32,24 @@ export function OrdersBoard({ orders }: { orders: StaffOrder[] }) {
   const router = useRouter();
   const [busyId, setBusyId] = useState<number | null>(null);
   const [error, setError] = useState('');
+  // A status change owns the screen while it runs: the timer stands down.
+  const changing = useRef(false);
+  const [refreshing, startRefresh] = useTransition();
 
-  // The kitchen should see a new order without touching anything.
+  // The kitchen should see a new order without touching anything. The transition
+  // tells us when a refresh has actually landed, so a slow one is never stacked on
+  // top of itself, and a refresh never runs over a button that is being pressed.
   useEffect(() => {
-    const timer = setInterval(() => router.refresh(), 30_000);
+    const timer = setInterval(() => {
+      if (refreshing || changing.current) return;
+      startRefresh(() => router.refresh());
+    }, REFRESH_MS);
+
     return () => clearInterval(timer);
-  }, [router]);
+  }, [refreshing, router, startRefresh]);
 
   async function changeStatus(orderId: number, status: string) {
+    changing.current = true;
     setBusyId(orderId);
     setError('');
 
@@ -69,10 +65,11 @@ export function OrdersBoard({ orders }: { orders: StaffOrder[] }) {
         return;
       }
 
-      router.refresh();
+      startRefresh(() => router.refresh());
     } catch {
       setError('مش قادرين نوصل للسيرفر. جرّب تاني.');
     } finally {
+      changing.current = false;
       setBusyId(null);
     }
   }
@@ -80,7 +77,7 @@ export function OrdersBoard({ orders }: { orders: StaffOrder[] }) {
   if (orders.length === 0) {
     return (
       <p className="mt-8 rounded-2xl bg-white p-5 text-sm text-stone-600 ring-1 ring-stone-200">
-        مفيش طلبات لسه. الصفحة بتحدّث نفسها كل ٣٠ ثانية.
+        مفيش طلبات لسه. الصفحة بتحدّث نفسها كل ٥ ثواني.
       </p>
     );
   }
