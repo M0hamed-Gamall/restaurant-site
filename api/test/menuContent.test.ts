@@ -33,7 +33,7 @@ describe('the menu from the printed pages', () => {
     expect(await count('SELECT count(*)::int AS count FROM menu_categories')).toBe(11);
     expect(await count('SELECT count(*)::int AS count FROM menu_items')).toBe(94);
     expect(await count('SELECT count(*)::int AS count FROM menu_item_variants')).toBe(154);
-    expect(await count('SELECT count(*)::int AS count FROM menu_items WHERE is_new')).toBe(12);
+    expect(await count('SELECT count(*)::int AS count FROM menu_items WHERE is_new')).toBe(11);
 
     await pool.end();
   });
@@ -45,7 +45,7 @@ describe('the menu from the printed pages', () => {
       'SELECT name FROM menu_categories ORDER BY position',
     );
     expect(rows.map((row) => row.name)).toEqual([
-      'صواني',
+      'الصواني',
       'المقبلات',
       'مشويات بالوزن',
       'وجبات أرز',
@@ -53,8 +53,8 @@ describe('the menu from the printed pages', () => {
       'بيتزا',
       'برجر بيف',
       'برجر تشيكن',
-      'وجبات استريس',
-      'كريب',
+      'وجبات الاستربس',
+      'كريبات',
       'المشروبات',
     ]);
 
@@ -69,9 +69,12 @@ describe('the menu from the printed pages', () => {
     expect(await priceOf('grills', 'فراخ مشوية', 'فرخة كاملة')).toBe(300);
     expect(await priceOf('pizza', 'مارجريتا', 'S')).toBe(120);
     expect(await priceOf('pizza', 'رانش بيف', 'L')).toBe(370);
+    expect(await priceOf('pizza', 'جمبري', 'L')).toBe(250);
     expect(await priceOf('pizza', 'حشو اطراف ميكس جبن', 'L')).toBe(50);
     expect(await priceOf('beef-burger', 'كلاسيك بيف', '٤٠٠ جرام')).toBe(200);
     expect(await priceOf('chicken-burger', 'سويت شيلي تشيكن', '٢ قطع فليه')).toBe(230);
+    expect(await priceOf('chicken-burger', 'مايتي زينجر', 'قطعة فليه')).toBe(160);
+    expect(await priceOf('trays', 'صينية ٢ فرد', '')).toBe(520);
     expect(await priceOf('crepes', 'السخنة القبلية', '')).toBe(200);
     expect(await priceOf('trays', 'صينية مكاني ٨ أفراد', '')).toBe(3350);
     expect(await priceOf('appetizers', 'أرز بسمتي سادة', 'كبير')).toBe(75);

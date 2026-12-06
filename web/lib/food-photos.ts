@@ -118,7 +118,7 @@ export const CATEGORY_PHOTOS: Record<string, FoodPhoto> = {
   },
   strips: {
     src: '/food/strips.jpg',
-    alt: 'استريس فراخ مقرمش مع صوص للتغميس',
+    alt: 'استربس فراخ مقرمش مع صوص للتغميس',
     subject: 'Crispy fried chicken tenders with dipping sauce',
     source: pexels(29653191, 'crispy-fried-chicken-tenders-with-dipping-sauce'),
     license: PEXELS_LICENSE,
