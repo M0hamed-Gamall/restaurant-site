@@ -31,6 +31,10 @@ export function DishPhoto({ photo, name, className = '', sizes = '(max-width: 64
         fill
         sizes={sizes}
         priority={priority}
+        // The files are already sized and compressed when they are added, so they
+        // are served straight from /public. On the free instance, sending 94 of
+        // them through the image optimiser at once is what makes a page crawl.
+        unoptimized
         className="object-cover"
       />
     </div>

@@ -70,6 +70,7 @@ export function Hero({ itemCount }: { itemCount: number }) {
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 48vw"
+              unoptimized
               className="object-cover object-[center_42%]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/0 to-black/0" aria-hidden />
