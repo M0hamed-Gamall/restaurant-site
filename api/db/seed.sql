@@ -1,9 +1,8 @@
 -- Makani menu, first slice: sandwiches, appetizers and drinks.
+-- This file only inserts. src/seed.ts runs it once, when menu_items is empty.
 -- Prices in EGP, taken from the printed menu. Items that the menu prices in two
 -- columns (sandwich vs meal, quarter vs half kilo, pizza sizes) are not here yet;
 -- the schema carries one price per item, so those need a variant model first.
-DELETE FROM menu_items;
-
 INSERT INTO menu_items (name, description, price_egp, category) VALUES
   ('ساندوتش كفتة', '', 95.00, 'سندوتشات'),
   ('ساندوتش شيش', '', 85.00, 'سندوتشات'),

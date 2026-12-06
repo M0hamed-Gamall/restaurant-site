@@ -9,8 +9,7 @@ services:
     region: frankfurt
     rootDir: api
     dockerfilePath: ./Dockerfile
-    # Migrations run on every deploy; they are idempotent, so this is safe.
-    dockerCommand: sh -c "node dist/migrate.js && node dist/server.js"
+    # The image boots through dist/index.js: migrations, seed if the menu is empty, then listen.
     healthCheckPath: /health
     autoDeploy: false
     envVars:

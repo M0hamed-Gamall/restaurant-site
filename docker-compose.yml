@@ -29,9 +29,6 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    # Migrations run on every start; they are idempotent, so this is safe.
-    # Seed the menu once with: docker compose exec api node dist/seed.js
-    command: ['sh', '-c', 'node dist/migrate.js && node dist/server.js']
 
   web:
     build: ./web

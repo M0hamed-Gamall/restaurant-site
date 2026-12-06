@@ -56,11 +56,8 @@ docker compose up --build     # first start takes a couple of minutes
 - Site: http://localhost:3000
 - API: http://localhost:4000/api/menu and http://localhost:4000/health
 
-The API runs its migrations on every start. The menu starts empty, so seed the placeholder menu once:
-
-```bash
-docker compose exec api node dist/seed.js
-```
+On every start the API brings the schema up to date, inserts the starting menu if the menu table is empty,
+and then listens. All three steps are safe to repeat, so a redeploy never duplicates rows.
 
 Useful commands:
 
@@ -130,9 +127,12 @@ transaction, and calculates the total itself.
 ## Database
 
 `api/db/migrations/001_init.sql` creates three tables: `menu_items`, `orders` and `order_items`.
-`api/src/migrate.ts` applies every `.sql` file in that folder once, in filename order, and records it in
+`api/src/migrations.ts` applies every `.sql` file in that folder once, in filename order, and records it in
 `schema_migrations`. To change the schema, add `002_something.sql`; never edit a migration that already ran
 in production.
+
+Boot order lives in `api/src/index.ts`: migrations, then the seed if `menu_items` is empty, then the server.
+`npm run db:migrate` and `npm run db:seed` run those two steps by hand; both are safe to run again.
 
 ## CI/CD
 
@@ -178,8 +178,8 @@ Two free Render web services (Docker, built from this repo) and one free Neon Po
    `https://makani-api.onrender.com` and `https://makani-web.onrender.com`.
 5. On `makani-api` -> Environment: set `CORS_ORIGINS` to the web URL. On `makani-web` -> Environment: set
    `API_URL` to the API URL. Saving redeploys the service.
-6. Seed the menu once: either open the `makani-api` service's Shell and run `node dist/seed.js`, or run it
-   from a laptop with `DATABASE_URL="<neon string>" npm run db:seed` inside `api/`.
+6. Nothing to seed by hand: the API inserts the starting menu on its first boot, and skips it on every
+   deploy after that because the table is no longer empty.
 
 **Wire the deploys to Actions**
 
@@ -190,8 +190,9 @@ Two free Render web services (Docker, built from this repo) and one free Neon Po
 From then on: merge to `main` -> tests pass -> Render redeploys. Nothing else to click.
 
 Free-plan facts worth knowing: a free service sleeps after about 15 minutes idle, so the first visit
-afterwards takes 30-60 seconds to wake. If the page loads before the API wakes, it shows "المنيو مش متاح
-دلوقتي" and a refresh fixes it. Free Neon databases also suspend when idle and wake on the next connection.
+afterwards takes 30-60 seconds to wake. The web app retries the menu request twice (0.8s, then 2s) before it
+gives up, so a cold API usually answers in time; if it does not, the page shows "المنيو مش متاح دلوقتي" and a
+refresh fixes it. Free Neon databases also suspend when idle and wake on the next connection.
 
 ### Environment variables on Render
 
