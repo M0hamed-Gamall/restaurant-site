@@ -812,8 +812,8 @@ export const ITEM_PHOTOS: Record<number, FoodPhoto> = {
   },
   114: {
     src: '/food/d114.jpg',
-    alt: 'زجاجة مياه',
-    subject: 'single bottle of water',
+    alt: 'مياه كبيرة',
+    subject: 'three bottles of water on a dark slate surface',
     source: 'https://www.pexels.com/photo/1540235/',
     license: PEXELS,
     licenseUrl: PEXELS_URL,

@@ -92,7 +92,7 @@ section, where all five trays show the section's tray photo on purpose.
 | `d111.jpg` | ميكس جبن | folded savoury crepes with a creamy filling | https://www.pexels.com/photo/13427907/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d112.jpg` | بطاطس | filled wrap with fries | https://www.pexels.com/photo/10027451/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `cola.jpg` | شي كولا كانز |  |  | Pexels License (free to use, no attribution required) | 2026-12-06 |
-| `d114.jpg` | مياه كبيرة | single bottle of water | https://www.pexels.com/photo/1540235/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
+| `d114.jpg` | مياه كبيرة | three bottles of water on a dark slate surface | https://www.pexels.com/photo/1540235/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d115.jpg` | مياه صغيرة | row of small water bottles | https://www.pexels.com/photo/5719814/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `d39.jpg` | فراخ مشوية | a wooden tray with chicken wings and vegetables | https://www.pexels.com/photo/a-wooden-tray-with-chicken-wings-and-vegetables-27558298/ | Pexels License (free to use, no attribution required) | 2026-12-06 |
 | `ribs.jpg` | ريش |  |  | Pexels License (free to use, no attribution required) | 2026-12-06 |
