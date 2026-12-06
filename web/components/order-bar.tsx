@@ -8,13 +8,13 @@ export function OrderBar() {
       <div className="flex items-center gap-2">
         <Link
           href="/order"
-          className="flex-1 rounded-xl bg-brand px-4 py-3 text-center text-sm font-extrabold text-white"
+          className="flex-1 rounded-lg bg-brand px-4 py-3.5 text-center text-sm font-extrabold text-white"
         >
-          اطلب أونلاين
+          اطلب دلوقتي
         </Link>
         <a
           href={`tel:${RESTAURANT.phoneTel}`}
-          className="rounded-xl border border-stone-300 px-4 py-3 text-sm font-bold text-stone-700"
+          className="rounded-lg border-2 border-ink px-4 py-3.5 text-sm font-extrabold text-ink"
         >
           اتصل
         </a>

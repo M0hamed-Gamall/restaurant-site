@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { clearSavedDetails, prefillFields, readSavedDetails, saveDetails } from '@/lib/customer-details';
 import { formatEgp } from '@/lib/format';
@@ -21,6 +22,39 @@ function variantName(item: MenuItem, label: string): string {
 
 function deviceStorage(): Storage | null {
   return typeof window === 'undefined' ? null : window.localStorage;
+}
+
+function Stepper({
+  quantity,
+  label,
+  onChange,
+}: {
+  quantity: number;
+  label: string;
+  onChange: (delta: number) => void;
+}) {
+  return (
+    <span className="flex shrink-0 items-center gap-1">
+      <button
+        type="button"
+        onClick={() => onChange(-1)}
+        disabled={quantity === 0}
+        aria-label={`قلل ${label}`}
+        className="h-8 w-8 rounded-md border border-stone-300 text-lg leading-none text-stone-600 transition hover:bg-stone-100 disabled:opacity-35"
+      >
+        −
+      </button>
+      <span className="w-6 text-center font-mono text-sm font-black text-ink">{quantity}</span>
+      <button
+        type="button"
+        onClick={() => onChange(1)}
+        aria-label={`زيد ${label}`}
+        className="h-8 w-8 rounded-md bg-brand text-lg leading-none text-white transition hover:bg-brand-dark"
+      >
+        +
+      </button>
+    </span>
+  );
 }
 
 export function OrderForm({
@@ -135,134 +169,151 @@ export function OrderForm({
 
   if (status === 'sent' && placedOrder) {
     return (
-      <div className="mt-6 rounded-2xl bg-white p-5 ring-1 ring-emerald-200">
-        <h2 className="text-lg font-black text-emerald-800">وصلنا طلبك</h2>
-        <p className="mt-2 text-sm text-stone-700">
-          رقم الطلب <span className="font-mono font-bold">{placedOrder.id}</span> · الإجمالي{' '}
-          <span className="font-bold">{formatEgp(placedOrder.totalEgp)}</span>
+      <div className="mx-auto mt-8 max-w-xl rounded-2xl border border-emerald-200 bg-white p-6">
+        <p className="text-[11px] font-extrabold tracking-[0.3em] text-emerald-700">تم</p>
+        <h2 className="display mt-2 text-3xl text-ink">وصلنا طلبك</h2>
+        <p className="mt-3 text-sm text-stone-700">
+          رقم الطلب <span className="font-mono font-black text-ink">{placedOrder.id}</span> · الإجمالي{' '}
+          <span className="font-black text-brand">{formatEgp(placedOrder.totalEgp)}</span>
         </p>
-        <ul className="mt-3 space-y-1 text-sm text-stone-600">
+        <ul className="mt-4 space-y-1.5 border-t border-stone-100 pt-4 text-sm text-stone-600">
           {placedOrder.items.map((line) => (
-            <li key={line.variantId}>
-              {line.name}
-              {line.variantLabel ? ` — ${line.variantLabel}` : ''} × {line.quantity}
+            <li key={line.variantId} className="flex justify-between gap-3">
+              <span>
+                {line.quantity} × {line.name}
+                {line.variantLabel ? ` — ${line.variantLabel}` : ''}
+              </span>
+              <span className="shrink-0 font-bold text-stone-500">{formatEgp(line.lineTotalEgp)}</span>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-sm text-stone-600">
+        <p className="mt-4 text-sm leading-relaxed text-stone-600">
           هنتصل بك على {phone} لتأكيد الطلب. الدفع كاش عند التسليم.
         </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link href="/" className="rounded-lg border-2 border-ink px-4 py-2.5 text-xs font-extrabold text-ink">
+            رجوع للمنيو
+          </Link>
+          <Link href="/account/orders" className="rounded-lg bg-brand px-4 py-2.5 text-xs font-extrabold text-white">
+            طلباتي
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 space-y-8 pb-28">
+    <form onSubmit={handleSubmit} className="mt-8 space-y-12 pb-32">
+      {categories.map((category, index) => (
+        <section key={category.slug} id={category.slug} className="scroll-mt-36">
+          <div className="flex items-end justify-between gap-4 border-b-2 border-ink pb-2">
+            <h2 className="display flex items-baseline gap-3 text-[clamp(1.4rem,3vw,2rem)] text-ink">
+              <span className="text-xs font-extrabold tracking-[0.2em] text-stone-400">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              {category.name}
+            </h2>
+            <span className="text-[11px] font-extrabold text-stone-400">{category.items.length} صنف</span>
+          </div>
+
+          {category.note ? (
+            <p className="mt-3 rounded-xl bg-sun/25 px-3 py-2 text-xs font-bold text-stone-700">{category.note}</p>
+          ) : null}
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {category.items.map((item) => (
+              <article
+                key={item.id}
+                className="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white"
+              >
+                <div className="tile relative grid aspect-[5/2] place-items-center px-4 text-center">
+                  {item.isNew ? (
+                    <span className="absolute right-3 top-3 rounded-md bg-brand px-2 py-1 text-[10px] font-extrabold text-white">
+                      جديد
+                    </span>
+                  ) : null}
+                  <h3 className="display text-xl leading-tight text-brand-deep">{item.name}</h3>
+                </div>
+
+                <div className="flex flex-1 flex-col p-3.5">
+                  {item.description ? (
+                    <p className="line-clamp-2 text-xs leading-relaxed text-stone-500">{item.description}</p>
+                  ) : null}
+
+                  <ul className="mt-3 space-y-1.5">
+                    {item.variants.map((variant) => {
+                      const quantity = quantities[variant.id] ?? 0;
+                      return (
+                        <li
+                          key={variant.id}
+                          className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 ring-1 transition ${
+                            quantity > 0 ? 'bg-brand/5 ring-brand/30' : 'bg-stone-50 ring-stone-200/60'
+                          }`}
+                        >
+                          <span className="min-w-0">
+                            <span className="block truncate text-[11px] font-bold text-stone-500">
+                              {variant.label || 'سعر'}
+                            </span>
+                            <span className="block text-sm font-black text-brand">{formatEgp(variant.priceEgp)}</span>
+                          </span>
+                          <Stepper
+                            quantity={quantity}
+                            label={variantName(item, variant.label)}
+                            onChange={(delta) => changeQuantity(variant.id, delta)}
+                          />
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      ))}
+
       <section>
-        <h2 className="text-lg font-black text-brand-deep">١. اختار الأصناف</h2>
-
-        <div className="mt-3 space-y-6">
-          {categories.map((category) => (
-            <div key={category.slug}>
-              <h3 className="mb-2 text-sm font-extrabold text-stone-500">{category.name}</h3>
-              <ul className="divide-y divide-stone-100 overflow-hidden rounded-2xl bg-white ring-1 ring-stone-200/80">
-                {category.items.map((item) => (
-                  <li key={item.id} className="px-3 py-3">
-                    <p className="flex items-center gap-2 text-sm font-bold text-stone-900">
-                      {item.name}
-                      {item.isNew ? (
-                        <span className="rounded-full bg-sun px-2 py-0.5 text-[10px] font-extrabold text-brand-deep">
-                          جديد
-                        </span>
-                      ) : null}
-                    </p>
-
-                    <ul className="mt-2 space-y-1.5">
-                      {item.variants.map((variant) => {
-                        const quantity = quantities[variant.id] ?? 0;
-                        return (
-                          <li
-                            key={variant.id}
-                            className="flex items-center justify-between gap-3 rounded-xl bg-stone-50 px-3 py-2"
-                          >
-                            <span className="text-sm text-stone-700">
-                              {variant.label ? (
-                                <span className="font-semibold text-stone-800">{variant.label}</span>
-                              ) : null}
-                              <span className={variant.label ? 'ms-2 font-bold text-brand-dark' : 'font-bold text-brand-dark'}>
-                                {formatEgp(variant.priceEgp)}
-                              </span>
-                            </span>
-
-                            <span className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => changeQuantity(variant.id, -1)}
-                                className="h-8 w-8 rounded-lg bg-white text-lg leading-none text-stone-700 ring-1 ring-stone-300"
-                                aria-label={`قلل ${variantName(item, variant.label)}`}
-                              >
-                                −
-                              </button>
-                              <span className="w-6 text-center font-mono text-sm font-bold">
-                                {quantity}
-                              </span>
-                              <button
-                                type="button"
-                                onClick={() => changeQuantity(variant.id, 1)}
-                                className="h-8 w-8 rounded-lg bg-brand text-lg leading-none text-white"
-                                aria-label={`زيد ${variantName(item, variant.label)}`}
-                              >
-                                +
-                              </button>
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div className="flex items-end justify-between gap-4 border-b-2 border-ink pb-2">
+          <h2 className="display text-[clamp(1.4rem,3vw,2rem)] text-ink">بيانات التوصيل</h2>
+          <span className="text-[11px] font-extrabold text-stone-400">الدفع كاش</span>
         </div>
-      </section>
 
-      <section>
-        <h2 className="text-lg font-black text-brand-deep">٢. بيانات التوصيل</h2>
-        <div className="mt-3 space-y-3">
-          <input
-            required
-            value={customerName}
-            onChange={(event) => setCustomerName(event.target.value)}
-            placeholder="الاسم"
-            className="w-full rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-stone-300 outline-none focus:ring-2 focus:ring-brand"
-          />
-          <input
-            required
-            value={phone}
-            onChange={(event) => setPhone(event.target.value)}
-            placeholder="رقم الموبايل"
-            inputMode="tel"
-            dir="ltr"
-            className="w-full rounded-xl bg-white px-4 py-3 text-start text-sm ring-1 ring-stone-300 outline-none focus:ring-2 focus:ring-brand"
-          />
+        <div className="mt-4 space-y-3 rounded-2xl border border-stone-200 bg-white p-4 sm:p-5">
+          <div className="grid gap-3 sm:grid-cols-2">
+            <input
+              required
+              value={customerName}
+              onChange={(event) => setCustomerName(event.target.value)}
+              placeholder="الاسم"
+              className="w-full rounded-lg border border-stone-300 px-4 py-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+            />
+            <input
+              required
+              value={phone}
+              onChange={(event) => setPhone(event.target.value)}
+              placeholder="رقم الموبايل"
+              inputMode="tel"
+              dir="ltr"
+              className="w-full rounded-lg border border-stone-300 px-4 py-3 text-start text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
+            />
+          </div>
           <textarea
             required
             value={address}
             onChange={(event) => setAddress(event.target.value)}
             placeholder="العنوان بالتفصيل (الشارع، رقم العمارة، الدور، علامة مميزة)"
             rows={3}
-            className="w-full rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-stone-300 outline-none focus:ring-2 focus:ring-brand"
+            className="w-full rounded-lg border border-stone-300 px-4 py-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
           />
           <textarea
             value={notes}
             onChange={(event) => setNotes(event.target.value)}
             placeholder="ملاحظات (اختياري)"
             rows={2}
-            className="w-full rounded-xl bg-white px-4 py-3 text-sm ring-1 ring-stone-300 outline-none focus:ring-2 focus:ring-brand"
+            className="w-full rounded-lg border border-stone-300 px-4 py-3 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
           />
 
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 border-t border-stone-100 pt-3">
             <p className="text-xs leading-relaxed text-stone-500">
               {hasSavedDetails
                 ? 'حافظين الاسم والرقم والعنوان على الجهاز ده عشان تطلب أسرع.'
@@ -272,7 +323,7 @@ export function OrderForm({
               <button
                 type="button"
                 onClick={forgetMyDetails}
-                className="shrink-0 rounded-xl border border-stone-300 px-3 py-2 text-xs font-bold text-stone-600"
+                className="shrink-0 rounded-lg border border-stone-300 px-3 py-2 text-xs font-bold text-stone-600"
               >
                 امسح بياناتي
               </button>
@@ -282,23 +333,21 @@ export function OrderForm({
       </section>
 
       {status === 'error' ? (
-        <p className="rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-800 ring-1 ring-red-200">
-          {errorMessage}
-        </p>
+        <p className="rounded-xl bg-red-50 p-3 text-sm font-bold text-red-800 ring-1 ring-red-200">{errorMessage}</p>
       ) : null}
 
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 px-3 py-2.5 backdrop-blur">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-stone-200 bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div>
-            <p className="text-[11px] font-semibold text-stone-500">
+            <p className="text-[11px] font-bold text-stone-500">
               {pieces > 0 ? `${pieces} صنف في السلة` : 'السلة فاضية'}
             </p>
-            <p className="text-lg font-black text-brand-deep">{formatEgp(total)}</p>
+            <p className="text-xl font-black text-brand">{formatEgp(total)}</p>
           </div>
           <button
             type="submit"
             disabled={status === 'sending'}
-            className="rounded-xl bg-brand px-6 py-3 text-sm font-extrabold text-white disabled:opacity-60"
+            className="rounded-lg bg-brand px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-brand-dark disabled:opacity-60"
           >
             {status === 'sending' ? 'بنرسل الطلب…' : 'أكد الطلب'}
           </button>
