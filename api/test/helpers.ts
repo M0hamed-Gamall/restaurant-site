@@ -4,7 +4,10 @@ import { runMigrations } from '../src/migrations.js';
 
 /** A real Postgres-compatible database in memory, with no tables yet. */
 export function createEmptyPool(): Pool {
-  const db = newDb();
+  // pg-mem refuses some statements it only half understands (CREATE TABLE ... IF NOT EXISTS
+  // with constraints). Those statements are valid Postgres, and CI runs them against a real
+  // Postgres container, so the coverage check only adds noise here.
+  const db = newDb({ noAstCoverageCheck: true });
   const adapter = db.adapters.createPg();
   return new adapter.Pool() as unknown as Pool;
 }
