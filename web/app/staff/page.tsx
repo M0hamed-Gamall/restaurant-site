@@ -42,6 +42,15 @@ export default async function StaffPage() {
           <p className="mt-3 text-sm text-white/80">
             {orders.length === 0 ? 'مفيش طلبات لسه.' : ordersOpenLabel(open, orders.length)}
           </p>
+
+          <nav className="mt-4 flex gap-5 text-xs font-extrabold" aria-label="أقسام الموظفين">
+            <span className="border-b-2 border-sun pb-1 text-white">الطلبات</span>
+            {user.role === 'admin' ? (
+              <Link href="/staff/menu" className="pb-1 text-white/70 hover:text-white">
+                تعديل المنيو
+              </Link>
+            ) : null}
+          </nav>
         </div>
       </header>
 

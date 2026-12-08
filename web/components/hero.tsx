@@ -35,7 +35,7 @@ export function Hero({ itemCount }: { itemCount: number }) {
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link
               href="/order"
-              className="rounded-md bg-brand px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_10px_24px_-14px_rgba(225,29,34,1)] transition hover:bg-brand-dark"
+              className="rounded-md bg-brand px-6 py-3.5 text-sm font-extrabold text-white transition hover:bg-brand-dark"
             >
               اطلب دلوقتي
             </Link>
@@ -86,7 +86,7 @@ export function Hero({ itemCount }: { itemCount: number }) {
             </div>
           </div>
 
-          <p className="absolute bottom-4 end-4 rounded-sm bg-white/15 px-2.5 py-1.5 text-[11px] font-extrabold text-white backdrop-blur-sm">
+          <p className="absolute bottom-4 end-4 rounded-sm bg-black/60 px-2.5 py-1.5 text-[11px] font-extrabold text-white">
             {itemCount} صنف على المنيو
           </p>
         </div>

@@ -16,7 +16,7 @@ function VariantStrip({ variants }: { variants: MenuVariant[] }) {
           className="inline-flex items-center gap-1.5 rounded-sm bg-surface-3 px-2 py-1 text-xs ring-1 ring-line/70"
         >
           <span className="font-bold text-muted">{variant.label || 'سعر'}</span>
-          <span className="font-black text-brand-text">{formatEgp(variant.priceEgp)}</span>
+          <span className="font-black tabular-nums text-brand-text">{formatEgp(variant.priceEgp)}</span>
         </span>
       ))}
     </div>
@@ -27,7 +27,7 @@ function MenuRow({ item }: { item: MenuItem }) {
   const single = item.variants.length === 1 && item.variants[0].label === '';
 
   return (
-    <li className="break-inside-avoid px-1 py-3.5 sm:px-4">
+    <li className="break-inside-avoid rounded-lg border-b border-line/70 px-1 py-3.5 transition hover:bg-surface-3/60 sm:px-4">
       <div className="flex items-baseline gap-3">
         <span className="flex flex-wrap items-center gap-2 text-[15px] font-black text-fg">
           {item.name}
@@ -37,7 +37,7 @@ function MenuRow({ item }: { item: MenuItem }) {
         {single ? (
           <>
             <span className="price-leader mb-1 hidden h-1 flex-1 sm:block" aria-hidden />
-            <span className="shrink-0 text-[15px] font-black text-brand-text">
+            <span className="shrink-0 text-[15px] font-black tabular-nums text-brand-text">
               {formatEgp(item.variants[0].priceEgp)}
             </span>
           </>
@@ -85,7 +85,7 @@ export function MenuList({ categories }: { categories: MenuCategory[] }) {
             </div>
 
             {category.note ? (
-              <p className="mt-3 border-s-2 border-brand bg-sun/20 px-3 py-2 text-xs font-bold text-fg-soft">
+              <p className="mt-3 border-s-2 border-brand px-3 py-1 text-xs font-bold text-muted">
                 {category.note}
               </p>
             ) : null}
