@@ -104,6 +104,20 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Anchors from the category strip glide instead of jumping. Off entirely for
+ * anyone who asked the system to reduce motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* A keyboard user should always see where they are. */
+:focus-visible {
+  outline: 2px solid var(--brand-text);
+  outline-offset: 2px;
+}
+
 /* The big headline type: heavy, tight, and set to sit like a poster. */
 .display {
   font-family: var(--font-display);

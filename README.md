@@ -41,7 +41,7 @@ Payment is cash on delivery, so there is no payment provider anywhere in the cod
 ├── web/
 │   ├── app/page.tsx                 # home page: the menu, fetched from the API
 │   ├── app/order/page.tsx           # order page
-│   ├── app/staff/                   # staff order board, sign-in, password change
+│   ├── app/staff/                   # staff order board, admin menu desk, sign-in, password change
 │   ├── app/account/                 # customer sign-in, sign-up, own orders
 │   ├── app/api/                     # same-origin routes that forward to the API
 │   ├── components/                  # hero, category nav, menu rows, order form, order board
@@ -116,6 +116,16 @@ migration files, so `npm test` works on a fresh clone. Both services have tests;
 | --- | --- | --- |
 | `GET` | `/health` | `{ status: "ok", database: "up" }`, or 503 if the database is unreachable |
 | `GET` | `/api/menu` | `{ categories: [...] }` — categories in menu order, each with its items and a price per variant |
+| `GET` | `/api/menu/admin` | Admin only: the whole menu, hidden dishes and dishes with no price included |
+| `POST` | `/api/menu/categories` | Admin only: add a category (`slug`, `name`, `note`) |
+| `PATCH` | `/api/menu/categories/:id` | Admin only: rename a category, change its note or position |
+| `DELETE` | `/api/menu/categories/:id` | Admin only: delete a category, only while it has no dishes (409 otherwise) |
+| `POST` | `/api/menu/categories/:id/items` | Admin only: add a dish with its sizes and prices |
+| `PATCH` | `/api/menu/items/:id` | Admin only: rename a dish, change its description, mark it new, hide or show it |
+| `DELETE` | `/api/menu/items/:id` | Admin only: delete a dish; one an order already points at is hidden instead, so order history keeps working |
+| `POST` | `/api/menu/items/:id/variants` | Admin only: add a size and price to a dish |
+| `PATCH` | `/api/menu/variants/:id` | Admin only: change a size's label or price |
+| `DELETE` | `/api/menu/variants/:id` | Admin only: delete a size, only while no order used it (409 otherwise) |
 | `POST` | `/api/orders` | Creates a delivery order, returns 201 with the order. A customer session links it to that account |
 | `GET` | `/api/orders` | Staff only: the order list, filterable by status and paged by id |
 | `PATCH` | `/api/orders/:id/status` | Staff only: move an order to `confirmed`, `preparing`, `out_for_delivery`, `delivered` or `cancelled` |
@@ -181,6 +191,11 @@ in `web/lib/restaurant.ts` instead of taking an order it cannot deliver.
 The staff board lists the day's orders, moves them through their statuses, refreshes itself and alerts on new
 ones. Once an order is confirmed the customer sees a countdown to the delivery promise, which is one constant
 (`DELIVERY_WINDOW_MINUTES` in `web/lib/delivery.ts`).
+
+An admin also gets a menu desk at `/staff/menu`: add a category or a dish, change a price, add a size, hide a
+dish for the day. It talks to the admin endpoints above through the web app's own routes, so the browser never
+calls the API directly. A staff login sees the orders board only — the menu desk says so plainly instead of
+showing an empty page. No migration was needed for this: the tables already held everything the desk edits.
 
 ## Database
 
@@ -288,6 +303,5 @@ connection.
 ## Not built yet
 
 - Delivery zones and a delivery fee: every order is currently assumed deliverable at no charge.
-- Menu and staff management endpoints: `menu:write` and `users:manage` are defined in the permission list but
-  no route uses them yet, so menu changes go through migrations.
+- Staff management endpoints: `users:manage` is defined in the permission list but no route uses it yet.
 - Online payment: cash on delivery is the only option.

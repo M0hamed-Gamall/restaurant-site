@@ -63,7 +63,7 @@ export async function SiteHeader() {
           <AccountMenu user={user ? { name: user.name, phone: user.phone } : null} />
           <Link
             href="/order"
-            className="whitespace-nowrap rounded-lg bg-brand px-3 py-2.5 text-[11px] font-extrabold text-white shadow-[0_6px_16px_-8px_rgba(225,29,34,0.9)] transition hover:bg-brand-dark sm:px-6 sm:py-3 sm:text-sm"
+            className="whitespace-nowrap rounded-lg bg-brand px-3 py-2.5 text-[11px] font-extrabold text-white transition hover:bg-brand-dark sm:px-6 sm:py-3 sm:text-sm"
           >
             اطلب دلوقتي
           </Link>

@@ -20,6 +20,28 @@ export type MenuCategory = {
   items: MenuItem[];
 };
 
+/** The menu as the admin sees it: hidden dishes and dishes with no price included. */
+export type AdminMenuVariant = MenuVariant & { position: number };
+
+export type AdminMenuItem = {
+  id: number;
+  name: string;
+  description: string;
+  isNew: boolean;
+  isAvailable: boolean;
+  position: number;
+  variants: AdminMenuVariant[];
+};
+
+export type AdminMenuCategory = {
+  id: number;
+  slug: string;
+  name: string;
+  note: string;
+  position: number;
+  items: AdminMenuItem[];
+};
+
 export type OrderLine = {
   variantId: number;
   menuItemId: number;
