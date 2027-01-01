@@ -1,0 +1,228 @@
+name: Deploy to AWS Lightsail
+
+# Manual only for the first migration. After the Lightsail deployment is
+# verified, this can also be triggered by pushes to main.
+on:
+  workflow_dispatch:
+    inputs:
+      aws_region:
+        description: AWS region containing the Lightsail container service
+        required: true
+        default: eu-central-1
+        type: string
+      service_name:
+        description: Lightsail container service name
+        required: true
+        default: restaurant
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: aws-lightsail-${{ inputs.service_name }}
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: ${{ inputs.aws_region }}
+  SERVICE_NAME: ${{ inputs.service_name }}
+
+jobs:
+  deploy:
+    name: Build and deploy web and API
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Preferred: set the repository variable AWS_ROLE_ARN to an IAM role
+      # trusted by GitHub OIDC. Otherwise, the access-key secrets below are
+      # used. DATABASE_URL must always be a repository secret.
+      - name: Configure AWS credentials with OIDC
+        if: ${{ vars.AWS_ROLE_ARN != '' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Configure AWS credentials with access keys
+        if: ${{ vars.AWS_ROLE_ARN == '' }}
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Validate configuration and Lightsail service
+        id: service
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Missing the DATABASE_URL repository secret."
+            exit 1
+          fi
+
+          SERVICE_URL=$(aws lightsail get-container-services \
+            --service-name "$SERVICE_NAME" \
+            --region "$AWS_REGION" \
+            --query 'containerServices[0].url' \
+            --output text)
+
+          if [ -z "$SERVICE_URL" ] || [ "$SERVICE_URL" = "None" ]; then
+            echo "::error::Lightsail service '$SERVICE_NAME' was not found in $AWS_REGION, or it has no URL yet."
+            exit 1
+          fi
+
+          echo "url=$SERVICE_URL" >> "$GITHUB_OUTPUT"
+          echo "Deploying to $SERVICE_URL"
+
+      - name: Install lightsailctl
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error \
+            "https://s3.us-west-2.amazonaws.com/lightsailctl/latest/linux-amd64/lightsailctl" \
+            --output /tmp/lightsailctl
+          sudo install -m 0755 /tmp/lightsailctl /usr/local/bin/lightsailctl
+          lightsailctl --help >/dev/null
+
+      - name: Build container images
+        run: |
+          set -euo pipefail
+          docker build --platform linux/amd64 --tag restaurant-web:latest ./web
+          docker build --platform linux/amd64 --tag restaurant-api:latest ./api
+
+      - name: Push images to Lightsail
+        id: push
+        run: |
+          set -euo pipefail
+
+          push_image() {
+            local label="$1"
+            local local_image="$2"
+            local output
+            local reference
+
+            output=$(aws lightsail push-container-image \
+              --service-name "$SERVICE_NAME" \
+              --label "$label" \
+              --image "$local_image" \
+              --region "$AWS_REGION" 2>&1)
+            printf '%s\n' "$output"
+
+            reference=$(printf '%s\n' "$output" \
+              | sed -n 's/.*Refer to this image as "\([^"]*\)".*/\1/p' \
+              | tail -n 1)
+
+            if [ -z "$reference" ]; then
+              echo "::error::Could not read the Lightsail image reference for $label."
+              exit 1
+            fi
+
+            printf '%s' "$reference"
+          }
+
+          WEB_IMAGE=$(push_image web restaurant-web:latest)
+          API_IMAGE=$(push_image api restaurant-api:latest)
+
+          echo "web_image=$WEB_IMAGE" >> "$GITHUB_OUTPUT"
+          echo "api_image=$API_IMAGE" >> "$GITHUB_OUTPUT"
+
+      - name: Create Lightsail deployment
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SERVICE_URL: ${{ steps.service.outputs.url }}
+          WEB_IMAGE: ${{ steps.push.outputs.web_image }}
+          API_IMAGE: ${{ steps.push.outputs.api_image }}
+        run: |
+          set -euo pipefail
+
+          jq -n \
+            --arg web_image "$WEB_IMAGE" \
+            --arg api_image "$API_IMAGE" \
+            --arg database_url "$DATABASE_URL" \
+            --arg service_url "$SERVICE_URL" \
+            '{
+              web: {
+                image: $web_image,
+                ports: {"3000": "HTTP"},
+                environment: {
+                  NODE_ENV: "production",
+                  API_URL: "http://localhost:4000"
+                }
+              },
+              api: {
+                image: $api_image,
+                ports: {"4000": "HTTP"},
+                environment: {
+                  NODE_ENV: "production",
+                  PORT: "4000",
+                  DATABASE_URL: $database_url,
+                  CORS_ORIGINS: $service_url
+                }
+              }
+            }' > containers.json
+
+          jq -n '{
+            containerName: "web",
+            containerPort: 3000,
+            healthCheck: {
+              healthyThreshold: 2,
+              unhealthyThreshold: 5,
+              timeoutSeconds: 10,
+              intervalSeconds: 30,
+              path: "/",
+              successCodes: "200-399"
+            }
+          }' > public-endpoint.json
+
+          aws lightsail create-container-service-deployment \
+            --service-name "$SERVICE_NAME" \
+            --containers file://containers.json \
+            --public-endpoint file://public-endpoint.json \
+            --region "$AWS_REGION" \
+            --output json
+
+      - name: Wait for deployment and verify the site
+        env:
+          SERVICE_URL: ${{ steps.service.outputs.url }}
+        run: |
+          set -euo pipefail
+
+          for attempt in $(seq 1 60); do
+            STATE=$(aws lightsail get-container-services \
+              --service-name "$SERVICE_NAME" \
+              --region "$AWS_REGION" \
+              --query 'containerServices[0].state' \
+              --output text)
+            echo "Attempt $attempt: Lightsail state is $STATE"
+
+            case "$STATE" in
+              RUNNING)
+                break
+                ;;
+              DISABLED|DEPLOYING)
+                sleep 15
+                ;;
+              *)
+                echo "::error::Unexpected Lightsail state: $STATE"
+                exit 1
+                ;;
+            esac
+
+            if [ "$attempt" -eq 60 ]; then
+              echo "::error::Timed out waiting for the Lightsail deployment."
+              exit 1
+            fi
+          done
+
+          curl --fail --location --retry 10 --retry-delay 10 \
+            --output /dev/null "$SERVICE_URL"
+          echo "Deployment verified: $SERVICE_URL"
+          echo "### AWS Lightsail deployment" >> "$GITHUB_STEP_SUMMARY"
+          echo "$SERVICE_URL" >> "$GITHUB_STEP_SUMMARY"
