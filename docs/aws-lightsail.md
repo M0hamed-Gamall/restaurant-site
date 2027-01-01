@@ -30,7 +30,13 @@ while it is disabled or has no active deployment.
 
 ## Deploy
 
-1. Merge the pull request that adds the workflow.
+The workflow is included as `docs/deploy-aws-lightsail.yml` because the
+GitHub integration used to prepare this branch does not have permission to
+create files under `.github/workflows`. Before deploying, move it to
+`.github/workflows/deploy-aws-lightsail.yml` in GitHub or in a local clone.
+
+1. Move the workflow to `.github/workflows/deploy-aws-lightsail.yml`, then
+   merge the pull request.
 2. Open **Actions → Deploy to AWS Lightsail → Run workflow**.
 3. Keep `eu-central-1` and `restaurant`, or enter the region and service name
    created above.
